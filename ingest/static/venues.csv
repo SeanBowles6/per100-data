@@ -45,3 +45,10 @@ arena_id,site_id,venue_name,city,country,home_team,lat,lon,elevation_ft,timezone
 606,t_mobile_arena,T-Mobile Arena,Las Vegas,USA,,36.1029,-115.1784,2030,America/Los_Angeles,
 1000080,moody_center,Moody Center,Austin,USA,,30.2818,-97.7323,550,America/Chicago,
 1000121,arena_cdmx,Arena CDMX,Mexico City,Mexico,,19.4925,-99.1716,7400,America/Mexico_City,"Arena CDMX"
+1000094,kaseya_center,Miami-Dade Arena,Miami,USA,MIA,25.7814,-80.1870,10,America/New_York,"Kaseya Center, Miami"
+1000145,phoenix_arena,PHX Arena,Phoenix,USA,PHX,33.4457,-112.0712,1080,America/Phoenix,"Mortgage Matchup Center, Phoenix"
+1,alamodome,Alamodome,San Antonio,USA,,29.4169,-98.4787,650,America/Chicago,
+465,arena_cdmx,Mexico City Arena,Mexico City,Mexico,,19.4925,-99.1716,7400,America/Mexico_City,"Arena CDMX"
+1000081,accor_arena,Accor Arena,Paris,France,,48.8386,2.3785,115,Europe/Paris,"Accor Arena, Paris"
+1000153,uber_arena,Uber Arena,Berlin,Germany,,52.5079,13.4433,115,Europe/Berlin,"Uber Arena, Berlin"
+315,the_o2,The O2 Arena,London,UK,,51.5030,0.0032,15,Europe/London,"The O2 Arena, London"

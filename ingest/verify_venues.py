@@ -14,8 +14,11 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
+import json
 import math
 import time
+from pathlib import Path
 
 import requests
 
@@ -36,19 +39,22 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * r * math.asin(math.sqrt(a))
 
 
-def geocode(query: str) -> tuple[float, float, str] | None:
-    resp = requests.get(
-        "https://nominatim.openstreetmap.org/search",
-        params={"q": query, "format": "json", "limit": 1},
-        headers=UA,
-        timeout=30,
-    )
-    resp.raise_for_status()
-    time.sleep(1.1)
-    hits = resp.json()
-    if not hits:
-        return None
-    return float(hits[0]["lat"]), float(hits[0]["lon"]), hits[0]["display_name"]
+def geocode(query: str, attempts: int = 4) -> tuple[float, float, str] | None:
+    for attempt in range(attempts):
+        resp = requests.get(
+            "https://nominatim.openstreetmap.org/search",
+            params={"q": query, "format": "json", "limit": 1},
+            headers=UA,
+            timeout=30,
+        )
+        # Usage policy: at most 1 request/second. Back off hard on 429/629 (rate limited).
+        time.sleep(3 if resp.ok else 30 * (attempt + 1))
+        if resp.ok and resp.headers.get("content-type", "").startswith("application/json"):
+            hits = resp.json()
+            if not hits:
+                return None
+            return float(hits[0]["lat"]), float(hits[0]["lon"]), hits[0]["display_name"]
+    raise RuntimeError(f"Nominatim did not return JSON for {query!r} (HTTP {resp.status_code})")
 
 
 def elevations_ft(lats: list[float], lons: list[float]) -> list[float]:
@@ -62,6 +68,11 @@ def elevations_ft(lats: list[float], lons: list[float]) -> list[float]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--cache", type=Path, help="JSON file to keep geocode results between runs")
+    args = parser.parse_args()
+    cache = json.loads(args.cache.read_text()) if args.cache and args.cache.exists() else {}
+
     venues = load()
     dem = elevations_ft(venues.lat.tolist(), venues.lon.tolist())
     lines = [
@@ -76,9 +87,14 @@ def main() -> None:
         "|---|---|---|---|---|---|---|",
     ]
     n_flags = 0
+    hits: dict[str, tuple | None] = cache  # one lookup per physical building
     for v, dem_ft in zip(venues.itertuples(), dem):
-        query = v.osm_query if isinstance(getattr(v, "osm_query", None), str) else f"{v.venue_name}, {v.city}"
-        hit = geocode(query)
+        query = v.osm_query if isinstance(v.osm_query, str) else f"{v.venue_name}, {v.city}"
+        if v.site_id not in hits:
+            hits[v.site_id] = geocode(query)
+            if args.cache:
+                args.cache.write_text(json.dumps(hits))
+        hit = hits[v.site_id]
         flags = []
         if hit is None:
             dist = "not found"

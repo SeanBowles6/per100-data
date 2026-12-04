@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import pytest
 
-from ingest.common import CURRENT_SEASON, SEASONS
+from ingest.common import CURRENT_SEASON, SEASONS, STATIC_DIR
 from transform.db import connect, tables
 
+CORRECTIONS = STATIC_DIR / "corrections.csv"
 COMPLETED = [s for s in SEASONS if s != CURRENT_SEASON]
 NBA_TEAM_IDS = set(range(1610612737, 1610612767))  # the 30 franchise IDs
 INJURY_STATUSES = {"Out", "Doubtful", "Questionable", "Probable", "Available"}
@@ -147,11 +148,14 @@ def test_player_points_sum_to_team(con):
 
 
 def test_player_minutes_sum_to_game_length(con):
-    # 5 players x 48 regulation minutes, plus 5 x 5 for each overtime.
+    # 5 players x 48 regulation minutes, plus 5 x 5 for each overtime. Source errors
+    # that cannot be fixed are listed (with a note) in ingest/static/corrections.csv.
+    con.sql(f"CREATE OR REPLACE TEMP VIEW accepted AS SELECT * FROM read_csv('{CORRECTIONS}', comment='#', types={{'game_id': 'VARCHAR'}}) WHERE corrected_value IS NULL")
     bad = rows(
         con,
         """SELECT p.game_id, p.team_id, round(sum(p.minutes), 1) mins, any_value(g.periods) periods
            FROM player_games p JOIN games g USING (game_id)
+           WHERE (p.game_id, p.team_id) NOT IN (SELECT (game_id, team_id) FROM accepted)
            GROUP BY 1, 2
            HAVING abs(sum(p.minutes) - (240 + 25 * (any_value(g.periods) - 4))) > 1""",
     )

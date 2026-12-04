@@ -30,8 +30,9 @@ from pathlib import Path
 import pandas as pd
 
 from .boxscores import parse_boxscore
-from .common import CURRENT_SEASON, DATA_DIR, SEASON_TYPES, SEASONS, CdnClient
+from .common import CDN, CURRENT_SEASON, DATA_DIR, SEASON_TYPES, SEASONS, STATIC_DIR, CdnClient
 from .game_ids import candidate_ids
+from .pbp_repair import boxscore_from_pbp
 
 log = logging.getLogger(__name__)
 
@@ -65,6 +66,25 @@ def fetch_boxscores(
     return [g for g in games if g is not None]
 
 
+def repair_unfinished(games: list[dict], client: CdnClient | None = None) -> list[dict]:
+    """Rebuild box scores that are stuck before 'final' for games already played.
+
+    The game counts as played if its play-by-play ends with a 'game end' action.
+    Games that genuinely have not finished are left alone (and later skipped).
+    """
+    client = client or CdnClient()
+    out = []
+    for game in games:
+        if game.get("gameStatus") != 3:
+            pbp = client.get_json(f"{CDN}/liveData/playbyplay/playbyplay_{game['gameId']}.json")
+            actions = pbp["game"]["actions"] if pbp else []
+            if actions and actions[-1]["actionType"] == "game" and actions[-1]["subType"] == "end":
+                log.warning("%s: box score not final; rebuilt from play-by-play", game["gameId"])
+                game = boxscore_from_pbp(game, actions)
+        out.append(game)
+    return out
+
+
 def schedule_frame(league_schedule: dict) -> pd.DataFrame:
     """Current-season schedule: one row per game, including games not yet played."""
     rows = []
@@ -92,6 +112,20 @@ def schedule_frame(league_schedule: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def apply_corrections(player_rows: list[dict]) -> int:
+    """Apply documented fixes from ingest/static/corrections.csv. Returns rows changed."""
+    fixes = pd.read_csv(STATIC_DIR / "corrections.csv", comment="#", dtype={"game_id": str})
+    fixes = fixes.dropna(subset=["player_id", "corrected_value"])
+    lookup = {(r.game_id, int(r.player_id), r.column): float(r.corrected_value) for r in fixes.itertuples()}
+    changed = 0
+    for row in player_rows:
+        for (gid, pid, col), value in lookup.items():
+            if row["game_id"] == gid and row["player_id"] == pid:
+                row[col] = value
+                changed += 1
+    return changed
+
+
 def write_season(season: str, games: list[dict], out_dir: Path = DATA_DIR) -> dict[str, int]:
     """Parse box scores and write the three tables for one season."""
     game_rows, team_rows, player_rows = [], [], []
@@ -102,6 +136,8 @@ def write_season(season: str, games: list[dict], out_dir: Path = DATA_DIR) -> di
         game_rows.append(g)
         team_rows.extend(t)
         player_rows.extend(p)
+    if n := apply_corrections(player_rows):
+        log.info("%s: applied %d documented corrections", season, n)
 
     counts = {}
     for table, rows, key in (
@@ -129,6 +165,7 @@ def backfill_season(season: str, cache_dir: Path | None = None, workers: int = 4
         ids = candidate_ids(season)
     log.info("%s: trying %d game ids", season, len(ids))
     games = fetch_boxscores(ids, workers=workers, cache_dir=cache_dir / season if cache_dir else None)
+    games = repair_unfinished(games)
     counts = write_season(season, games)
     log.info("%s: wrote %s", season, counts)
     return counts

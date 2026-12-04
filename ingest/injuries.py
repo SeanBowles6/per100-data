@@ -56,16 +56,16 @@ def candidate_times(day: date) -> list[datetime]:
     return [target + timedelta(minutes=m) for m in offsets]
 
 
-def find_report(day: date) -> datetime | None:
+def available_reports(day: date):
+    """Yield report timestamps that exist for a day, nearest to 5 p.m. ET first."""
     from nbainjuries import injury
 
     for ts in candidate_times(day):
         try:
             if injury.check_reportvalid(ts):
-                return ts
+                yield ts
         except ValueError:  # timestamp falls in the Dec-2025 URL-format gap
             continue
-    return None
 
 
 def fetch_snapshot(ts: datetime) -> pd.DataFrame:
@@ -82,6 +82,20 @@ def fetch_snapshot(ts: datetime) -> pd.DataFrame:
     return df
 
 
+def snapshot_for_day(day: date) -> pd.DataFrame | None:
+    """The parsable report nearest 5 p.m. ET. A report that fails to parse (e.g. the
+    2023-05-02 layout switch, which nbainjuries dates to 5:30 p.m. although the
+    5 p.m. file already uses the new layout) is logged and the next one tried."""
+    from nbainjuries._exceptions import DataValidationError
+
+    for ts in available_reports(day):
+        try:
+            return fetch_snapshot(ts)
+        except (DataValidationError, ValueError) as exc:
+            log.warning("report %s could not be parsed (%s); trying the next one", ts, str(exc)[:120])
+    return None
+
+
 def game_days(season: str) -> list[date]:
     """Distinct game dates for a season from the games table already on disk."""
     path = DATA_DIR / "games" / f"{season}.parquet"
@@ -93,11 +107,11 @@ def backfill_season(season: str) -> int:
     frames, missing_days = [], []
     days = game_days(season)
     for i, day in enumerate(days, 1):
-        ts = find_report(day)
-        if ts is None:
+        snap = snapshot_for_day(day)
+        if snap is None:
             missing_days.append(day)
             continue
-        frames.append(fetch_snapshot(ts))
+        frames.append(snap)
         if i % 25 == 0:
             log.info("%s: %d/%d days", season, i, len(days))
     df = pd.concat(frames, ignore_index=True)
