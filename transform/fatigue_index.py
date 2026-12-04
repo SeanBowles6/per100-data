@@ -59,7 +59,7 @@ def score_teams(features: pd.DataFrame, weights: dict) -> pd.DataFrame:
     for name, w in team["weights"].items():
         out[f"pts_{name}"] = terms[name] * w
         out["fatigue_points"] += out[f"pts_{name}"]
-    out["fatigue_index"] = (100 * (-out.fatigue_points / team["cap_points"]).clip(0, 1)).round(1)
+    out["fatigue_index"] = (100 * (-out.fatigue_points / team["cap_points"]).clip(0, 1)).round(1) + 0.0  # no -0.0
     return out
 
 

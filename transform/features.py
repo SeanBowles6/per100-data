@@ -3,7 +3,7 @@
 Every feature describes a team's (or player's) situation *entering* a game, using
 only earlier games. Nothing looks ahead.
 
-Team-game features (data/team_game_features.parquet)
+Team-game features (data/team_game_features/<season>.parquet)
     days_rest          full days off since the team's previous game (0 = back-to-back);
                        null for the team's first game of the season
     b2b                second game of a back-to-back (days_rest = 0)
@@ -25,7 +25,7 @@ Team-game features (data/team_game_features.parquet)
     elevation_ft       this arena's elevation
     altitude_change_ft elevation now minus elevation at the previous game
 
-Player-game features (data/player_game_features.parquet)
+Player-game features (data/player_game_features/<season>.parquet)
     min_last_7d        minutes played in the 7 calendar days before this game
     games_last_7d      games played in the 7 calendar days before this game
     consecutive_games  consecutive team games played including this one (0 if the player did
@@ -49,7 +49,6 @@ from zoneinfo import ZoneInfo
 import duckdb
 import pandas as pd
 
-from ingest.common import DATA_DIR
 
 log = logging.getLogger(__name__)
 
@@ -123,7 +122,7 @@ SELECT
     elevation_ft,
     elevation_ft - prev_elevation_ft                                 AS altitude_change_ft
 FROM streaks
-ORDER BY season, team_id, tipoff_utc
+ORDER BY season, team_id, tipoff_utc, game_id
 """
 
 PLAYER_FEATURES_SQL = """
@@ -163,7 +162,7 @@ SELECT
 FROM p LEFT JOIN played_runs r USING (game_id, player_id)
 WINDOW last7 AS (PARTITION BY p.player_id ORDER BY game_date
                  RANGE BETWEEN INTERVAL 7 DAYS PRECEDING AND INTERVAL 1 DAY PRECEDING)
-ORDER BY season, p.player_id, tipoff_utc
+ORDER BY season, p.player_id, tipoff_utc, p.game_id  -- game_id breaks ties (traded the same day)
 """
 
 
@@ -205,15 +204,13 @@ def player_features(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
 
 
 def main() -> None:
-    from transform.db import connect
+    from transform.db import connect, write_partitioned
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     con = connect()
     for name, fn in (("team_game_features", team_features), ("player_game_features", player_features)):
         df = fn(con)
-        path = DATA_DIR / f"{name}.parquet"
-        df.to_parquet(path, index=False)
-        log.info("wrote %d rows to %s", len(df), path)
+        log.info("%s: %s", name, write_partitioned(df, name))
 
 
 if __name__ == "__main__":

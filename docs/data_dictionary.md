@@ -71,6 +71,13 @@ The report does not carry player IDs. Matching names to `player_games` happens i
 ## schedule — current season, including future games
 Source: `scheduleLeagueV2.json`. `game_status` 1 = scheduled, 2 = live, 3 = final.
 Used for tonight's games (Phase 5) and to check the current season is fully loaded.
+Refreshed by every morning run. Cup knockout games appear with team id 0 until the
+teams are known; they are skipped until then.
+
+## injury_latest — the most recent injury report (Phase 5)
+`data/injury_latest.parquet`, overwritten by every run (`python -m ingest.daily latest`).
+Same columns as `injury_snapshots`. Used only for tonight's board; the history table
+keeps one report per game day (nearest 5 p.m. ET).
 
 ## venues — static
 Source: `ingest/static/venues.csv` (hand-entered, verified in `docs/venue_verification.md`).
@@ -114,7 +121,7 @@ Rest and streak values reset each season. All game types count (play-in, playoff
 
 ## injury_listings — every injury-report row, categorized (Phase 3)
 
-`data/injury_listings.parquet`, built by `python -m transform.injury_events`. It has the
+`data/injury_listings/<season>.parquet`, built by `python -m transform.injury_events`. It has the
 same columns as `injury_snapshots`, plus these:
 
 | column | meaning |
@@ -126,7 +133,7 @@ same columns as `injury_snapshots`, plus these:
 
 ## player_game_injury — the Q1 analysis table (Phase 3)
 
-`data/player_game_injury.parquet`. One row per regular-season player-game where the
+`data/player_game_injury/<season>.parquet`. One row per regular-season player-game where the
 player played and the team has a later game.
 
 | column | meaning |

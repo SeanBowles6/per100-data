@@ -59,7 +59,7 @@ name within a season).
 - [x] Per player: minutes and games in the last 7 days, consecutive games played
 - [x] Unit tests for every feature (hand-built schedules with known answers; 9 tests)
 - [x] Data-quality checks on features (row counts, ranges, plausible b2b counts and travel per team-season)
-- [x] `transform/features.py` → `data/team_game_features.parquet`, `data/player_game_features.parquet`; added to backfill workflow
+- [x] `transform/features.py` → `data/team_game_features/`, `data/player_game_features/` (one file per season); added to backfill workflow
 
 ## Phase 3 — Analysis (scripts/notebooks with charts)
 
@@ -93,11 +93,14 @@ separate player workload flag (minutes in the last 7 days relative to role).
 
 ## Phase 5 — Automation (cron is UTC; owner is US Eastern)
 
-- [ ] Morning run: last night's results → update features → tonight's fatigue board
-- [ ] Afternoon run (~2 p.m. ET): injury report refresh
-- [ ] Data checks on every run; failures fail the run (GitHub emails the owner)
-- [ ] Small JSON files in `outputs/` for the site
-- [ ] Document DST handling (ET = UTC-5 in winter, UTC-4 in summer)
+Decisions (approved 2026-12-04): show the team index with its points breakdown as context;
+show player workload as plain minutes vs the usual week, with no injury-risk label.
+
+- [x] Morning run: last night's results → update features → tonight's fatigue board (`pipeline/daily.py`, `.github/workflows/daily.yml`)
+- [x] Afternoon run (~2 p.m. ET): injury report refresh
+- [x] Data checks on every run; failures fail the run (GitHub emails the owner)
+- [x] Small JSON files in `outputs/` for the site (docs/json_format.md)
+- [x] Document DST handling (ET = UTC-5 in winter, UTC-4 in summer) (docs/automation.md)
 
 ## Phase 6 — Display
 
@@ -118,6 +121,8 @@ separate player workload flag (minutes in the last 7 days relative to role).
 
 _Newest first. One or two lines per finished step._
 
+- 2026-12-04 — Phase 5 done (awaiting approval). Daily morning/afternoon workflow, tested on GitHub Actions (32 s run; past-season files byte-identical on the runner). Site JSON in outputs/. Found and fixed a bogus player id in a 2025-26 box score (corrections.csv) and two sources of non-deterministic output. 126 tests pass.
+- 2026-12-04 — Phase 4 approved, PR #2 merged. Starting Phase 5.
 - 2026-12-04 — Phase 4 done (awaiting approval). Team index: back-to-back −2.77, 3-in-4 −0.38, tz −0.30/zone, altitude −0.35/1,000 ft; 2025-26 calibration slope 0.63 (0.07–1.19), 0.87–1.16 in other held-out seasons. Player workload flag did not validate on 2025-26 (OR 1.00/10 min, AUC 0.50). 115 tests pass.
 - 2026-12-04 — Phase 3 approved. Citations verified: the NBA report matches; Teramoto's abstract finds back-to-backs alone not significant and has no 3.5x figure. findings.md updated. Starting Phase 4.
 - 2026-12-04 — Phase 3 done (awaiting approval). Q1: no schedule effect on new injuries once report timing and role are controlled; +4.8% odds per extra 10 min in the last 7 days. Q2: back-to-back costs 2.47 points. Q3: rested team +7.1 pts above expected win %. Citations not yet verified (PubMed not reachable). Docs: findings.md, methodology.md.

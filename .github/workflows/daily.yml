@@ -1,0 +1,89 @@
+# Scheduled data refresh. Details: docs/automation.md.
+#
+# Cron is UTC. The owner is in US Eastern time (UTC-5 in winter, UTC-4 from mid-March
+# to early November), so:
+#   morning    11:23 UTC = 6:23 a.m. EST / 7:23 a.m. EDT (after the last West Coast game is final)
+#   afternoon  two schedules, 18:07 and 19:07 UTC; the "plan" step keeps only the one that
+#              is 2:07 p.m. Eastern on that day (19:07 in EST, 18:07 in EDT), so the run
+#              happens once at ~2 p.m. ET all year without editing the cron at DST changes.
+# Months 10-12 and 1-6 only: the NBA season (preseason to the Finals).
+# Off-minute times (:23, :07) avoid the top-of-hour queue, where GitHub delays runs most.
+name: Daily refresh
+
+on:
+  schedule:
+    - cron: "23 11 * 1-6,10-12 *"
+    - cron: "7 18 * 1-6,10-12 *"
+    - cron: "7 19 * 1-6,10-12 *"
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "Which run"
+        type: choice
+        options: [morning, afternoon]
+        default: morning
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-writes          # shared with backfill.yml: never two writers at once
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Plan (which run; skip the afternoon cron that is not 2 p.m. ET today)
+        id: plan
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            RUN="${{ inputs.run }}"
+          elif [ "${{ github.event.schedule }}" = "23 11 * 1-6,10-12 *" ]; then
+            RUN=morning
+          else
+            # UTC hour that is 14:xx Eastern today: 19 while EST (UTC-5), 18 while EDT (UTC-4)
+            WANT=$(python3 -c 'from datetime import datetime; from zoneinfo import ZoneInfo; print(14 - int(datetime.now(ZoneInfo("America/New_York")).utcoffset().total_seconds() // 3600))')
+            GOT=$(echo "${{ github.event.schedule }}" | awk '{print $2}')
+            if [ "$GOT" = "$WANT" ]; then RUN=afternoon; else RUN=skip; fi
+          fi
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+          echo "Run: $RUN"
+
+      - uses: actions/checkout@v4
+        if: steps.plan.outputs.run != 'skip'
+      - uses: actions/setup-python@v5
+        if: steps.plan.outputs.run != 'skip'
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-java@v4  # injury PDFs: nbainjuries -> tabula-py needs Java
+        if: steps.plan.outputs.run != 'skip'
+        with:
+          distribution: temurin
+          java-version: "17"
+      - if: steps.plan.outputs.run != 'skip'
+        run: pip install -r requirements.txt
+
+      - name: Refresh data and outputs
+        if: steps.plan.outputs.run != 'skip'
+        run: python -m pipeline.daily --run ${{ steps.plan.outputs.run }}
+
+      - name: Unit tests and data-quality checks (a failure stops the commit)
+        if: steps.plan.outputs.run != 'skip'
+        run: python -m pytest -q
+
+      - name: Commit and push
+        if: steps.plan.outputs.run != 'skip'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ outputs/
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Daily data: ${{ steps.plan.outputs.run }} $(TZ=America/New_York date +%Y-%m-%d)"
+          for i in 1 2 3; do
+            git push && exit 0
+            sleep $((i * 10)); git pull --rebase
+          done
+          exit 1

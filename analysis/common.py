@@ -13,7 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ingest.common import DATA_DIR, REPO_ROOT  # noqa: E402
+from ingest.common import REPO_ROOT  # noqa: E402
 
 # Completed seasons only, so results are fixed and reproducible. 2026-27 is in progress.
 ANALYSIS_SEASONS = ("2021-22", "2022-23", "2023-24", "2024-25", "2025-26")
@@ -42,9 +42,7 @@ PRIOR_CARRYOVER = 0.6     # last season's margin is regressed 40% toward 0
 def connect() -> duckdb.DuckDBPyConnection:
     from transform.db import connect as db_connect
 
-    con = db_connect()
-    con.sql(f"CREATE OR REPLACE VIEW player_game_injury AS SELECT * FROM '{DATA_DIR / 'player_game_injury.parquet'}'")
-    return con
+    return db_connect()
 
 
 RATINGS_SQL = f"""

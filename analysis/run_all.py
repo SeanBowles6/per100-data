@@ -1,6 +1,6 @@
 """Re-run every Phase 3 analysis and the Phase 4 index fit: results JSON in analysis/results/, charts in analysis/figures/.
 
-Needs data/player_game_injury.parquet (python -m transform.injury_events) and the feature
+Needs data/player_game_injury/ (python -m transform.injury_events) and the feature
 tables (python -m transform.features).
 
 Usage: python -m analysis.run_all

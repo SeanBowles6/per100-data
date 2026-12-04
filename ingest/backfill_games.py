@@ -121,13 +121,20 @@ def apply_corrections(player_rows: list[dict]) -> int:
     for row in player_rows:
         for (gid, pid, col), value in lookup.items():
             if row["game_id"] == gid and row["player_id"] == pid:
-                row[col] = value
+                row[col] = int(value) if isinstance(row[col], int) else value  # keep ids integer
                 changed += 1
     return changed
 
 
-def write_season(season: str, games: list[dict], out_dir: Path = DATA_DIR) -> dict[str, int]:
-    """Parse box scores and write the three tables for one season."""
+SORT_KEYS = {
+    "games": ["game_date", "game_id"],
+    "team_games": ["game_date", "game_id", "is_home"],
+    "player_games": ["game_date", "game_id", "team_id", "player_id"],
+}
+
+
+def parse_games(games: list[dict]) -> dict[str, pd.DataFrame]:
+    """Parse final box scores into the three tables (documented corrections applied)."""
     game_rows, team_rows, player_rows = [], [], []
     for game in games:
         if game.get("gameStatus") != 3:
@@ -137,20 +144,22 @@ def write_season(season: str, games: list[dict], out_dir: Path = DATA_DIR) -> di
         team_rows.extend(t)
         player_rows.extend(p)
     if n := apply_corrections(player_rows):
-        log.info("%s: applied %d documented corrections", season, n)
+        log.info("applied %d documented corrections", n)
+    return {"games": pd.DataFrame(game_rows), "team_games": pd.DataFrame(team_rows),
+            "player_games": pd.DataFrame(player_rows)}
 
-    counts = {}
-    for table, rows, key in (
-        ("games", game_rows, ["game_date", "game_id"]),
-        ("team_games", team_rows, ["game_date", "game_id", "is_home"]),
-        ("player_games", player_rows, ["game_date", "game_id", "team_id", "player_id"]),
-    ):
-        df = pd.DataFrame(rows).sort_values(key).reset_index(drop=True)
-        path = out_dir / table / f"{season}.parquet"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        df.to_parquet(path, index=False)
-        counts[table] = len(df)
-    return counts
+
+def write_table(df: pd.DataFrame, table: str, season: str, out_dir: Path = DATA_DIR) -> int:
+    df = df.sort_values(SORT_KEYS[table]).reset_index(drop=True)
+    path = out_dir / table / f"{season}.parquet"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(path, index=False)
+    return len(df)
+
+
+def write_season(season: str, games: list[dict], out_dir: Path = DATA_DIR) -> dict[str, int]:
+    """Parse box scores and write the three tables for one season."""
+    return {table: write_table(df, table, season, out_dir) for table, df in parse_games(games).items()}
 
 
 def backfill_season(season: str, cache_dir: Path | None = None, workers: int = 4) -> dict[str, int]:

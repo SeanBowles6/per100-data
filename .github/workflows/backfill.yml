@@ -51,13 +51,15 @@ jobs:
       - name: Data-quality checks
         run: python -m pytest -q
 
-      - name: Phase 3 analysis (results JSON and charts)
+      - name: Phase 3-4 analysis (results JSON and charts)
         run: python -m analysis.run_all
+      - name: Site JSON
+        run: python -m publish.outputs --run backfill
 
       - name: Commit data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ analysis/results/ analysis/figures/
+          git add data/ analysis/results/ analysis/figures/ outputs/
           git diff --cached --quiet || git commit -m "Backfill data: ${{ inputs.seasons }}"
           git push
