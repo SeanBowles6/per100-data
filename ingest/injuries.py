@@ -1,0 +1,124 @@
+"""Official NBA injury report snapshots via the `nbainjuries` package.
+
+History keeps one snapshot per game day: the report nearest 5:00 p.m. ET (the
+decision recorded in PLAN.md). Live runs (Phase 5) can store every report
+they fetch; the table keeps the report timestamp so both fit the same schema.
+
+The NBA publishes the report as a PDF. Until 2025-12-19 it came out hourly; from
+2025-12-22 every 15 minutes. `nbainjuries` parses the PDF with tabula-py, which
+needs a Java runtime.
+
+Output: data/injury_snapshots/<season>.parquet with columns
+    report_ts_et   naive datetime of the report, US Eastern
+    game_date      date of the game the row refers to
+    game_time_et   e.g. '07:30 (ET)'
+    matchup        e.g. 'WAS@MIA'
+    team           team name as printed, e.g. 'Washington Wizards'
+    player_name    'Last, First' as printed; null for 'NOT YET SUBMITTED' team rows
+    status         Out / Doubtful / Questionable / Probable / Available
+    reason         free text, e.g. 'Injury/Illness - Right Ankle; Sprain'
+
+Usage:
+    python -m ingest.injuries --seasons 2021-22 2022-23
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+from datetime import date, datetime, timedelta
+
+import duckdb
+import pandas as pd
+
+from .common import DATA_DIR, SEASONS
+
+log = logging.getLogger(__name__)
+
+TARGET_HOUR = 17  # 5 p.m. ET
+NEW_FORMAT_FROM = datetime(2025, 12, 22, 9, 0)  # 15-minute reports from here on
+COLUMNS = {
+    "Game Date": "game_date",
+    "Game Time": "game_time_et",
+    "Matchup": "matchup",
+    "Team": "team",
+    "Player Name": "player_name",
+    "Current Status": "status",
+    "Reason": "reason",
+}
+
+
+def candidate_times(day: date) -> list[datetime]:
+    """Report times to try for one day, nearest to 5 p.m. ET first (2 p.m. to 8 p.m.)."""
+    target = datetime(day.year, day.month, day.day, TARGET_HOUR)
+    step = 15 if target >= NEW_FORMAT_FROM else 60
+    offsets = sorted(range(-180, 181, step), key=lambda m: (abs(m), m))
+    return [target + timedelta(minutes=m) for m in offsets]
+
+
+def find_report(day: date) -> datetime | None:
+    from nbainjuries import injury
+
+    for ts in candidate_times(day):
+        try:
+            if injury.check_reportvalid(ts):
+                return ts
+        except ValueError:  # timestamp falls in the Dec-2025 URL-format gap
+            continue
+    return None
+
+
+def fetch_snapshot(ts: datetime) -> pd.DataFrame:
+    from nbainjuries import injury
+
+    df = injury.get_reportdata(ts, return_df=True)
+    missing = set(COLUMNS) - set(df.columns)
+    if missing:
+        raise ValueError(f"report {ts} is missing columns {missing}; PDF layout may have changed")
+    df = df[list(COLUMNS)].rename(columns=COLUMNS)
+    df.insert(0, "report_ts_et", ts)
+    df["game_date"] = pd.to_datetime(df["game_date"], format="%m/%d/%Y").dt.date
+    df["player_name"] = df["player_name"].where(df["player_name"].notna(), None)
+    return df
+
+
+def game_days(season: str) -> list[date]:
+    """Distinct game dates for a season from the games table already on disk."""
+    path = DATA_DIR / "games" / f"{season}.parquet"
+    rows = duckdb.sql(f"SELECT DISTINCT game_date FROM '{path}' ORDER BY 1").fetchall()
+    return [r[0] for r in rows]
+
+
+def backfill_season(season: str) -> int:
+    frames, missing_days = [], []
+    days = game_days(season)
+    for i, day in enumerate(days, 1):
+        ts = find_report(day)
+        if ts is None:
+            missing_days.append(day)
+            continue
+        frames.append(fetch_snapshot(ts))
+        if i % 25 == 0:
+            log.info("%s: %d/%d days", season, i, len(days))
+    df = pd.concat(frames, ignore_index=True)
+    path = DATA_DIR / "injury_snapshots" / f"{season}.parquet"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(path, index=False)
+    log.info(
+        "%s: %d rows from %d reports; %d game days without a report: %s",
+        season, len(df), len(frames), len(missing_days), missing_days,
+    )
+    return len(df)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Backfill daily injury report snapshots.")
+    parser.add_argument("--seasons", nargs="+", choices=SEASONS, required=True)
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    for season in args.seasons:
+        backfill_season(season)
+
+
+if __name__ == "__main__":
+    main()
