@@ -137,7 +137,10 @@ def save_figure(fig, name: str, source_note: str) -> Path:
 
     for ax in fig.axes:  # log axes otherwise label minor ticks as 8x10^-1
         ax.xaxis.set_minor_formatter(NullFormatter())
-    fig.text(0.01, -0.02, source_note, fontsize=7.5, color=INK_2, ha="left", va="top")
+    # Put the note just below everything drawn (tick labels, axis labels), not at a fixed y.
+    renderer = fig.canvas.get_renderer()
+    bottom = min(ax.get_tightbbox(renderer).transformed(fig.transFigure.inverted()).y0 for ax in fig.axes)
+    fig.text(0.01, min(bottom - 0.02, -0.02), source_note, fontsize=7.5, color=INK_2, ha="left", va="top")
     path = FIGURES_DIR / f"{name}.png"
     fig.savefig(path, bbox_inches="tight", facecolor="white")
     plt.close(fig)

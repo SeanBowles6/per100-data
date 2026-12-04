@@ -85,8 +85,11 @@ Decisions (approved 2026-12-04):
 
 ## Phase 4 — Fatigue index
 
-- [ ] 0–100 score with weights taken from Phase 3 models (explainable)
-- [ ] Out-of-sample validation: fit on 2021-22 → 2024-25, test on 2025-26
+Decisions (approved 2026-12-04): the 0–100 index targets game margin; injury risk is a
+separate player workload flag (minutes in the last 7 days relative to role).
+
+- [x] 0–100 score with weights taken from Phase 3 models (explainable) — `analysis/fatigue_index.py`, `transform/fatigue_index.py`, docs/fatigue_index.md
+- [x] Out-of-sample validation: fit on 2021-22 → 2024-25, test on 2025-26 (plus leave-one-season-out stability check)
 
 ## Phase 5 — Automation (cron is UTC; owner is US Eastern)
 
@@ -115,6 +118,7 @@ Decisions (approved 2026-12-04):
 
 _Newest first. One or two lines per finished step._
 
+- 2026-12-04 — Phase 4 done (awaiting approval). Team index: back-to-back −2.77, 3-in-4 −0.38, tz −0.30/zone, altitude −0.35/1,000 ft; 2025-26 calibration slope 0.63 (0.07–1.19), 0.87–1.16 in other held-out seasons. Player workload flag did not validate on 2025-26 (OR 1.00/10 min, AUC 0.50). 115 tests pass.
 - 2026-12-04 — Phase 3 approved. Citations verified: the NBA report matches; Teramoto's abstract finds back-to-backs alone not significant and has no 3.5x figure. findings.md updated. Starting Phase 4.
 - 2026-12-04 — Phase 3 done (awaiting approval). Q1: no schedule effect on new injuries once report timing and role are controlled; +4.8% odds per extra 10 min in the last 7 days. Q2: back-to-back costs 2.47 points. Q3: rested team +7.1 pts above expected win %. Citations not yet verified (PubMed not reachable). Docs: findings.md, methodology.md.
 - 2026-12-04 — Phase 2 approved, PR #1 merged. Starting Phase 3.
