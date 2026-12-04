@@ -75,13 +75,13 @@ Decisions (approved 2026-12-04):
 - Q2 team quality = season-to-date point differential before the game, blended with last
   season's early in the year (no future information).
 
-- [ ] Injury definition: new injury absences only; exclude rest, illness, personal, suspension
-- [ ] Q1: Is the rate of new injuries higher in high-fatigue games? (player-game level)
-- [ ] Q2: Does fatigue affect point margin after controlling for team quality?
-- [ ] Q3: How often does the rested team win in rest-mismatch games?
-- [ ] Methods: rates with confidence intervals first, then logistic/linear regression
-- [ ] Frame against the NBA load-management report (no effect found) and Teramoto et al. (road back-to-backs ~3.5x injury rate)
-- [ ] Honest limitations: small samples, teams resting players (selection), injury-reporting changes, correlation ≠ causation
+- [x] Injury definition: new injury absences only; exclude rest, illness, personal, suspension
+- [x] Q1: Is the rate of new injuries higher in high-fatigue games? (player-game level)
+- [x] Q2: Does fatigue affect point margin after controlling for team quality?
+- [x] Q3: How often does the rested team win in rest-mismatch games?
+- [x] Methods: rates with confidence intervals first, then logistic/linear regression
+- [~] Frame against the NBA load-management report (no effect found) and Teramoto et al. (road back-to-backs ~3.5x injury rate) — written in docs/findings.md, but both citations still need checking against the originals
+- [x] Honest limitations: small samples, teams resting players (selection), injury-reporting changes, correlation ≠ causation
 
 ## Phase 4 — Fatigue index
 
@@ -115,6 +115,7 @@ Decisions (approved 2026-12-04):
 
 _Newest first. One or two lines per finished step._
 
+- 2026-12-04 — Phase 3 done (awaiting approval). Q1: no schedule effect on new injuries once report timing and role are controlled; +4.8% odds per extra 10 min in the last 7 days. Q2: back-to-back costs 2.47 points. Q3: rested team +7.1 pts above expected win %. Citations not yet verified (PubMed not reachable). Docs: findings.md, methodology.md.
 - 2026-12-04 — Phase 2 approved, PR #1 merged. Starting Phase 3.
 - 2026-12-04 — Phase 2 done (awaiting approval). 13,854 team-game and 236,535 player-game feature rows; ~14.5 back-to-backs and ~43k miles per team-season, matching published figures. 64/64 tests pass.
 - 2026-12-04 — Phase 1 approved. Phase 3 injury definitions decided (see Phase 3). Starting Phase 2.
