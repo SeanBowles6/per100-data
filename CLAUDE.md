@@ -36,6 +36,7 @@ finish a step, tick its checkbox and add a one-line entry to the progress log (n
 
 ## Layout
 `ingest/` → `transform/` → `analysis/` → `publish/` → `outputs/` (JSON for the site), `data/` (Parquet), `tests/`.
+- Preview site: `site/` (static HTML/JS), built by `publish/site.py` into `_site/`, deployed by `.github/workflows/pages.yml`.
 - Daily runs: `pipeline/daily.py` via `.github/workflows/daily.yml` (docs/automation.md). JSON format: docs/json_format.md.
 - Every table is one Parquet file per season; rebuilds must be byte-identical for past seasons
   (deterministic ORDER BY), so daily commits only touch the current season.

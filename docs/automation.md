@@ -100,6 +100,20 @@ The data lives in the repo, so every daily commit adds to its history.
   The next run catches up, because each run fetches everything that is missing, not
   just "yesterday".
 
+## The preview site (GitHub Pages)
+
+`.github/workflows/pages.yml` builds the site with `python -m publish.site` (standard
+library only, no installs) and deploys `_site/` with `actions/deploy-pages`. It runs:
+
+- on a push to `main` that touches `site/`, `outputs/`, `docs/`, `analysis/figures/` or the builder;
+- after each successful **Daily refresh** (`workflow_run`), because pushes made with
+  `GITHUB_TOKEN` don't start other workflows. It checks out `main` so it picks up the data
+  commit the daily run just made;
+- by hand (`workflow_dispatch`).
+
+One-time setup: in the repository go to **Settings → Pages → Build and deployment → Source:
+GitHub Actions**. To preview locally: `python -m publish.site && python -m http.server -d _site 8000`.
+
 ## Running it yourself
 
 ```bash
