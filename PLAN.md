@@ -1,0 +1,91 @@
+# per100-data — Module 1: NBA Rest, Travel & Injury
+
+The data pipeline for **Per100**. This module asks: *do rest, travel and schedule
+density change injury risk and game results in the NBA?*
+
+**Constraints:** everything free (GitHub, GitHub Actions, GitHub Pages, free public
+data). Nothing stored on the owner's computer. Portfolio project: code quality,
+documentation and honest methodology matter as much as the results.
+
+**Analysis window:** 2021-22 through the current 2026-27 season (the official NBA
+injury reports in `nbainjuries` start in 2021-22).
+
+**Stack:** Python 3.11+, DuckDB, Parquet, pytest, GitHub Actions.
+
+---
+
+## Phase 0 — Feasibility test
+
+- [ ] GitHub Actions workflow (`workflow_dispatch`) that tries each source and logs pass/fail
+  - [ ] cdn.nba.com scoreboard (current day)
+  - [ ] cdn.nba.com box score, current season
+  - [ ] cdn.nba.com box score, past season (2021-22)
+  - [ ] season schedule (static schedule file on the CDN, if available)
+  - [ ] injury report via `nbainjuries`
+  - [ ] one stats.nba.com call (expected to fail)
+- [ ] Run the same probe from the cloud dev session
+- [ ] Report results and recommend how to get pre-current-season history
+- [ ] If history needs a residential IP: stop and present options (e.g. one-time local backfill script that pushes to GitHub and deletes local files)
+
+## Phase 1 — Data foundation
+
+- [ ] Folders: `ingest/`, `transform/`, `analysis/`, `outputs/`, `tests/`, `data/` (Parquet)
+- [ ] Table `games`
+- [ ] Table `team_games` (one row per team per game)
+- [ ] Table `player_games` (minutes and basic stats)
+- [ ] Table `injury_snapshots` (report timestamp, player, team, status, reason)
+- [ ] Table `arenas` (static: team, lat/lon, time zone, elevation; values double-checked)
+- [ ] Data-quality tests: expected row counts, no duplicate games, valid IDs
+
+## Phase 2 — Fatigue features (per team game)
+
+- [ ] Days of rest, back-to-back, road back-to-back, 3-in-4, 4-in-6
+- [ ] Travel miles since last game (haversine between arenas)
+- [ ] Time zones crossed and direction (east/west)
+- [ ] Altitude change; consecutive road games
+- [ ] Per player: minutes in last 7 days, consecutive games played
+- [ ] Unit tests for every feature (hand-built schedules with known answers)
+
+## Phase 3 — Analysis (scripts/notebooks with charts)
+
+- [ ] Injury definition: new injury absences only; exclude rest, illness, personal, suspension
+- [ ] Q1: Is the rate of new injuries higher in high-fatigue games? (player-game level)
+- [ ] Q2: Does fatigue affect point margin after controlling for team quality?
+- [ ] Q3: How often does the rested team win in rest-mismatch games?
+- [ ] Methods: rates with confidence intervals first, then logistic/linear regression
+- [ ] Frame against the NBA load-management report (no effect found) and Teramoto et al. (road back-to-backs ~3.5x injury rate)
+- [ ] Honest limitations: small samples, teams resting players (selection), injury-reporting changes, correlation ≠ causation
+
+## Phase 4 — Fatigue index
+
+- [ ] 0–100 score with weights taken from Phase 3 models (explainable)
+- [ ] Out-of-sample validation: fit on 2021-22 → 2024-25, test on 2025-26
+
+## Phase 5 — Automation (cron is UTC; owner is US Eastern)
+
+- [ ] Morning run: last night's results → update features → tonight's fatigue board
+- [ ] Afternoon run (~2 p.m. ET): injury report refresh
+- [ ] Data checks on every run; failures fail the run (GitHub emails the owner)
+- [ ] Small JSON files in `outputs/` for the site
+- [ ] Document DST handling (ET = UTC-5 in winter, UTC-4 in summer)
+
+## Phase 6 — Display
+
+- [ ] GitHub Pages preview: tonight's fatigue board, team page (fatigue timeline + travel map), findings, methodology
+- [ ] Per100 palette: `#ecc8af`, `#e7ad99`, `#ce796b`
+- [ ] Test whether a Claude artifact can fetch JSON from raw.githubusercontent / Pages URLs; report back
+- [ ] Document the JSON format for Per100 on Vercel
+
+## Phase 7 — Portfolio packaging
+
+- [ ] README: question, architecture diagram, key findings, how to run, data sources & attribution
+- [ ] 2–3 resume bullets with real numbers
+- [ ] Note on how future modules (e.g. NFL short weeks via nflverse) copy the pattern: ingest → transform → analyze → JSON outputs → site page
+
+---
+
+## Progress log
+
+_Newest first. One or two lines per finished step._
+
+- 2026-12-04 — Wrote PLAN.md and CLAUDE.md. Starting Phase 0.
