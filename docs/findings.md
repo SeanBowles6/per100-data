@@ -98,22 +98,37 @@ least a day off. The rested team was the better-rated team in exactly half of th
 
 ## How this compares with earlier work
 
-> **Citations not yet verified.** This environment can't reach PubMed, doi.org or
-> nba.com, so the two summaries below come from secondary descriptions, not the original
-> documents. They must be checked against the originals before this page is published.
+Both sources were checked on 2026-12-04. The Teramoto check covers the abstract only.
 
-- **NBA load-management study** (commissioned by the league; reportedly analysed with
-  IQVIA and released in early 2024). As reported, it found no evidence that resting
-  healthy players lowers their later injury risk. Our Q1 is consistent with that
-  direction: schedule density did not predict new injuries. But our design is different.
-  We look at the game after each game, not at whether resting helps.
-- **Teramoto et al. 2017,** *J Sci Med Sport* 20(3):230–235. This paper is often quoted
-  as "road back-to-backs have 3.5x the injury rate". Secondary sources suggest the
-  figure is an *odds ratio* for away vs home games **within** back-to-backs, and that
-  back-to-backs on their own were not significant. If that is right, the popular "3.5x"
-  is a misreading. We do not reproduce a road-vs-home difference within back-to-backs
-  (adjusted risk ratio 0.97, 0.79–1.19). Their seasons come before ours; our window
-  starts in 2021-22, when load management was already routine.
+- **NBA load-management study.** This was an independent study commissioned by the
+  NBA. IQVIA Injury Surveillance & Analytics took part. The NBA sent the 57-page report
+  to teams in January 2024. It covered 10 years of NBA data and took account of the
+  schedule, the number of games and regular-season load. Its authors "did not see a
+  lower injury rate when players rested". They also said the report does not show that
+  load management doesn't work, and that injury history, previous surgery and age
+  matter too ([NBA.com, 12 Jan 2024](https://www.nba.com/news/nba-sends-data-load-management-study)).
+  Our Q1 points the same way: schedule density did not predict new injuries. The
+  designs differ, though. We look at the game after each game, not at whether resting
+  helps.
+- **Teramoto et al.,** "Game injuries in relation to game schedules in the National
+  Basketball Association", *J Sci Med Sport* 2017;20(3):230–235,
+  doi:10.1016/j.jsams.2016.08.020. The sample was 681 game injuries in the 2012-13 to
+  2014-15 regular seasons.
+  - The abstract says that playing back-to-backs or 4-in-5s "alone was not associated
+    with an increased rate of game injuries".
+  - Playing away from home was associated with more game injuries (p < 0.05).
+  - In a Poisson regression, back-to-backs and away games were significant predictors
+    of frequent game injuries.
+  - The abstract has no "3.5x" figure; that number comes from secondary coverage. The
+    full text is paywalled, so we cannot confirm which comparison it refers to. It
+    should not be cited as "road back-to-backs have 3.5x the injury rate"
+    ([abstract, UNLV repository](https://oasis.library.unlv.edu/som_fac_articles/207/)).
+  - Our results agree with their main null: back-to-backs alone don't raise injuries.
+    We do not reproduce a road effect within back-to-backs (adjusted risk ratio 0.97,
+    0.79–1.19).
+  - Their seasons are earlier than ours. Our window starts in 2021-22, when load
+    management was routine and the injury report is official and archived. Their
+    outcome was game injuries, ours is new listings on the injury report.
 
 ## What this means for the fatigue index (Phase 4)
 
