@@ -48,7 +48,7 @@ analysis uses regular-season games; history keeps one injury snapshot per game d
 - [x] docs/data_dictionary.md
 
 Carried to Phase 3: link injury-report names to player IDs (97.9% match on exact
-name within a season); decide whether "Injury Management" counts as an injury.
+name within a season).
 
 ## Phase 2 — Fatigue features (per team game)
 
@@ -60,6 +60,14 @@ name within a season); decide whether "Injury Management" counts as an injury.
 - [ ] Unit tests for every feature (hand-built schedules with known answers)
 
 ## Phase 3 — Analysis (scripts/notebooks with charts)
+
+Decisions (approved 2026-12-04):
+- New injury = player played in game G, then on the next injury report is listed Out
+  or Doubtful with an injury reason, with no listing for the same body part in the
+  previous 14 days. The injury is credited to game G's fatigue.
+- "Injury Management" listings **count** as injuries.
+- Excluded from injury counts: rest, illness, personal, suspension, G League / two-way,
+  COVID "Health and Safety Protocols", "Not With Team".
 
 - [ ] Injury definition: new injury absences only; exclude rest, illness, personal, suspension
 - [ ] Q1: Is the rate of new injuries higher in high-fatigue games? (player-game level)
@@ -101,6 +109,7 @@ name within a season); decide whether "Injury Management" counts as an injury.
 
 _Newest first. One or two lines per finished step._
 
+- 2026-12-04 — Phase 1 approved. Phase 3 injury definitions decided (see Phase 3). Starting Phase 2.
 - 2026-12-04 — Phase 1 done (awaiting approval). Backfill run from the cloud session (same CDN access as Actions). Found and fixed: 1 stale box score (rebuilt from PBP), 2 wrong player-minute values, nbainjuries layout switch on 2023-05-02, Akamai 403s on nbainjuries' Chrome UA, Mexico City arena coordinates. 46/46 tests pass.
 - 2026-12-04 — Phase 0 approved with all four recommendations (venue table, all games count for fatigue, one injury snapshot per game day for history, PR to main). Starting Phase 1.
 - 2026-12-04 — Phase 0 done (awaiting approval). All sources pass from GitHub Actions and the cloud session except stats.nba.com (expected). History = enumerate game IDs on the CDN box-score archive; no residential IP needed. See docs/phase0_feasibility.md.
