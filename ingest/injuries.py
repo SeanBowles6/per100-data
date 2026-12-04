@@ -25,17 +25,24 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import logging
+import tempfile
+import time
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 import duckdb
 import pandas as pd
+import requests
 
-from .common import DATA_DIR, SEASONS
+from .common import DATA_DIR, HEADERS, SEASONS
 
 log = logging.getLogger(__name__)
 
 TARGET_HOUR = 17  # 5 p.m. ET
+RETRIES = 3
 NEW_FORMAT_FROM = datetime(2025, 12, 22, 9, 0)  # 15-minute reports from here on
 COLUMNS = {
     "Game Date": "game_date",
@@ -56,22 +63,58 @@ def candidate_times(day: date) -> list[datetime]:
     return [target + timedelta(minutes=m) for m in offsets]
 
 
-def available_reports(day: date):
-    """Yield report timestamps that exist for a day, nearest to 5 p.m. ET first."""
+def _session():
+    """One HTTP session with nba_api's headers. nbainjuries' own downloads use a
+    hard-coded Chrome User-Agent, which Akamai starts to 403 after a few hundred
+    requests from one IP (seen during the backfill), and fetch each PDF three times."""
+    global _SESSION
+    if _SESSION is None:
+        _SESSION = requests.Session()
+        _SESSION.headers.update({k: v for k, v in HEADERS.items() if k != "Host"})
+    return _SESSION
+
+
+_SESSION: requests.Session | None = None
+
+
+def report_url(ts: datetime) -> str | None:
     from nbainjuries import injury
 
-    for ts in candidate_times(day):
+    try:
+        return injury.gen_url(ts)
+    except ValueError:  # timestamp falls in the Dec-2025 URL-format gap
+        return None
+
+
+def download(url: str) -> bytes | None:
+    """PDF bytes, or None if the report does not exist. Retries transient errors."""
+    for attempt in range(RETRIES):
         try:
-            if injury.check_reportvalid(ts):
-                yield ts
-        except ValueError:  # timestamp falls in the Dec-2025 URL-format gap
-            continue
+            resp = _session().get(url, timeout=30)
+        except requests.RequestException as exc:
+            err = str(exc)
+        else:
+            if resp.ok and resp.content.startswith(b"%PDF"):
+                return resp.content
+            if resp.status_code in (403, 404) and attempt == RETRIES - 1:
+                return None  # missing reports also answer 403
+            err = f"HTTP {resp.status_code}"
+        if attempt < RETRIES - 1:
+            wait = 3 * 3**attempt
+            log.debug("%s: %s, retry in %ds", url, err, wait)
+            time.sleep(wait)
+    return None
 
 
-def fetch_snapshot(ts: datetime) -> pd.DataFrame:
+def parse_pdf(ts: datetime, pdf: bytes) -> pd.DataFrame:
+    """Parse one report with nbainjuries' local-file mode (layout chosen by date)."""
     from nbainjuries import injury
 
-    df = injury.get_reportdata(ts, return_df=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        name = report_url(ts).rsplit("/", 1)[-1]
+        Path(tmp, name).write_bytes(pdf)
+        with contextlib.redirect_stdout(io.StringIO()):
+            df = injury.get_reportdata(ts, local=True, localdir=tmp, return_df=True)
     missing = set(COLUMNS) - set(df.columns)
     if missing:
         raise ValueError(f"report {ts} is missing columns {missing}; PDF layout may have changed")
@@ -82,15 +125,25 @@ def fetch_snapshot(ts: datetime) -> pd.DataFrame:
     return df
 
 
+def fetch_snapshot(ts: datetime) -> pd.DataFrame | None:
+    url = report_url(ts)
+    pdf = download(url) if url else None
+    return parse_pdf(ts, pdf) if pdf else None
+
+
 def snapshot_for_day(day: date) -> pd.DataFrame | None:
     """The parsable report nearest 5 p.m. ET. A report that fails to parse (e.g. the
     2023-05-02 layout switch, which nbainjuries dates to 5:30 p.m. although the
     5 p.m. file already uses the new layout) is logged and the next one tried."""
     from nbainjuries._exceptions import DataValidationError
 
-    for ts in available_reports(day):
+    for ts in candidate_times(day):
+        url = report_url(ts)
+        pdf = download(url) if url else None
+        if pdf is None:
+            continue
         try:
-            return fetch_snapshot(ts)
+            return parse_pdf(ts, pdf)
         except (DataValidationError, ValueError) as exc:
             log.warning("report %s could not be parsed (%s); trying the next one", ts, str(exc)[:120])
     return None
