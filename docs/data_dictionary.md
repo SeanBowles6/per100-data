@@ -111,3 +111,31 @@ Rest and streak values reset each season. All game types count (play-in, playoff
 |---|---|
 | min_last_7d, games_last_7d | minutes and games played in the 7 calendar days **before** this game |
 | consecutive_games | consecutive games played including this one; 0 if the player did not play; resets each season |
+
+## injury_listings — every injury-report row, categorized (Phase 3)
+
+`data/injury_listings.parquet`, built by `python -m transform.injury_events`. It has the
+same columns as `injury_snapshots`, plus these:
+
+| column | meaning |
+|---|---|
+| season | season of the report's game day |
+| category | `injury`, `illness`, `covid`, `rest`, `personal`, `suspension`, `g_league`, `not_with_team`, `reconditioning`, `other` |
+| body_part | e.g. `left_ankle`, `back`, `head`; `unspecified` when the text names none |
+| player_id | matched by normalized name + team + season, then by unique name + season (null for about 2% of rows) |
+
+## player_game_injury — the Q1 analysis table (Phase 3)
+
+`data/player_game_injury.parquet`. One row per regular-season player-game where the
+player played and the team has a later game.
+
+| column | meaning |
+|---|---|
+| game_id, season, game_date, team_id, team, player_id, player_name, minutes | from player_games |
+| next_date | date of the team's next game (any season type) |
+| new_injury | listed Out/Doubtful with an injury reason on the next game's report, with no listing for the same body part in the prior 14 days |
+| new_injury_incl_questionable | same rule, also counting Questionable (sensitivity) |
+| new_injury_excl_management | same rule, not counting "Injury Management/Maintenance" (sensitivity) |
+| new_injury_body_part | body part of the new listing |
+| days_rest … altitude_change_ft | the team's fatigue features for game G (see team_game_features) |
+| min_last_7d, games_last_7d, consecutive_games | the player's workload before G (see player_game_features) |

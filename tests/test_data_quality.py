@@ -7,6 +7,7 @@ Each test is a SQL query that should return no offending rows.
 
 from __future__ import annotations
 
+import pandas as pd
 import pytest
 
 from ingest.common import CURRENT_SEASON, SEASONS, STATIC_DIR
@@ -284,5 +285,19 @@ def test_player_load_ranges(con):
         """SELECT game_id, player_id FROM player_game_features
            WHERE min_last_7d NOT BETWEEN 0 AND 260 OR games_last_7d NOT BETWEEN 0 AND 5
               OR consecutive_games < 0 OR (played AND consecutive_games = 0)""",
+    )
+    assert bad == []
+
+
+def test_box_scores_list_inactive_players(con):
+    # Every regular-season date should list some inactive players (4-5 per team-game is
+    # normal). Known source gaps are documented in ingest/static/known_gaps.csv.
+    con.register("gaps", pd.read_csv(STATIC_DIR / "known_gaps.csv", comment="#", parse_dates=["start_date", "end_date"]))
+    bad = rows(
+        con,
+        """SELECT game_date, count_if(status = 'INACTIVE') n FROM player_games
+            WHERE season_type = 'regular'
+              AND NOT EXISTS (SELECT 1 FROM gaps WHERE game_date BETWEEN start_date AND end_date)
+            GROUP BY 1 HAVING n = 0""",
     )
     assert bad == []

@@ -1,0 +1,184 @@
+{
+  "question": "Does fatigue affect point margin after controlling for team quality?",
+  "unit": "regular-season game, NBA home team's perspective, 2021-22 to 2025-26",
+  "n_games": 6150,
+  "home_court_points": {
+    "label": "Home court",
+    "points": 1.825121,
+    "lo": 1.421367,
+    "hi": 2.228874,
+    "p": 0.0
+  },
+  "rating_coefficient": {
+    "label": "rating_diff",
+    "points": 1.003857,
+    "lo": 0.949376,
+    "hi": 1.058338,
+    "p": 0.0
+  },
+  "model": {
+    "n": 6150,
+    "r2": 0.17766,
+    "coefficients": {
+      "rating_diff": {
+        "label": "rating_diff",
+        "points": 1.003857,
+        "lo": 0.949376,
+        "hi": 1.058338,
+        "p": 0.0
+      },
+      "neutral_site": {
+        "label": "neutral_site",
+        "points": -3.863305,
+        "lo": -13.790134,
+        "hi": 6.063524,
+        "p": 0.445597
+      },
+      "b2b_diff": {
+        "label": "Back-to-back",
+        "points": -2.47484,
+        "lo": -3.285258,
+        "hi": -1.664422,
+        "p": 0.0
+      },
+      "three_in_four_diff": {
+        "label": "3rd game in 4 days",
+        "points": -0.566772,
+        "lo": -1.248249,
+        "hi": 0.114705,
+        "p": 0.103087
+      },
+      "travel_diff_1000mi": {
+        "label": "Travel, per 1,000 miles",
+        "points": 0.132844,
+        "lo": -0.713448,
+        "hi": 0.979137,
+        "p": 0.758341
+      },
+      "tz_abs_diff": {
+        "label": "Time zones crossed, per zone",
+        "points": -0.534963,
+        "lo": -1.138805,
+        "hi": 0.068879,
+        "p": 0.082494
+      },
+      "altitude_gain_diff_1000ft": {
+        "label": "Altitude gain, per 1,000 ft",
+        "points": -0.057728,
+        "lo": -0.499436,
+        "hi": 0.383981,
+        "p": 0.797835
+      },
+      "home_court": {
+        "label": "Home court",
+        "points": 1.825121,
+        "lo": 1.421367,
+        "hi": 2.228874,
+        "p": 0.0
+      }
+    }
+  },
+  "model_without_team_quality": {
+    "n": 6150,
+    "r2": 0.008525,
+    "coefficients": {
+      "neutral_site": {
+        "label": "neutral_site",
+        "points": -3.614723,
+        "lo": -13.876136,
+        "hi": 6.646689,
+        "p": 0.489927
+      },
+      "b2b_diff": {
+        "label": "Back-to-back",
+        "points": -2.25068,
+        "lo": -3.134221,
+        "hi": -1.367139,
+        "p": 1e-06
+      },
+      "three_in_four_diff": {
+        "label": "3rd game in 4 days",
+        "points": -0.701194,
+        "lo": -1.451117,
+        "hi": 0.048728,
+        "p": 0.06686
+      },
+      "travel_diff_1000mi": {
+        "label": "Travel, per 1,000 miles",
+        "points": 0.209793,
+        "lo": -0.713361,
+        "hi": 1.132946,
+        "p": 0.656021
+      },
+      "tz_abs_diff": {
+        "label": "Time zones crossed, per zone",
+        "points": -0.472201,
+        "lo": -1.139191,
+        "hi": 0.194789,
+        "p": 0.165268
+      },
+      "altitude_gain_diff_1000ft": {
+        "label": "Altitude gain, per 1,000 ft",
+        "points": -0.339338,
+        "lo": -0.821377,
+        "hi": 0.1427,
+        "p": 0.167665
+      },
+      "home_court": {
+        "label": "Home court",
+        "points": 1.755767,
+        "lo": 1.313433,
+        "hi": 2.198101,
+        "p": 0.0
+      }
+    }
+  },
+  "b2b_by_season": {
+    "2021-22": {
+      "b2b_diff": {
+        "label": "Back-to-back",
+        "points": -3.146464,
+        "lo": -4.9509,
+        "hi": -1.342028,
+        "p": 0.000632
+      }
+    },
+    "2022-23": {
+      "b2b_diff": {
+        "label": "Back-to-back",
+        "points": -1.694807,
+        "lo": -3.43821,
+        "hi": 0.048595,
+        "p": 0.056737
+      }
+    },
+    "2023-24": {
+      "b2b_diff": {
+        "label": "Back-to-back",
+        "points": -2.44468,
+        "lo": -4.203721,
+        "hi": -0.685638,
+        "p": 0.006451
+      }
+    },
+    "2024-25": {
+      "b2b_diff": {
+        "label": "Back-to-back",
+        "points": -3.826695,
+        "lo": -5.533767,
+        "hi": -2.119623,
+        "p": 1.1e-05
+      }
+    },
+    "2025-26": {
+      "b2b_diff": {
+        "label": "Back-to-back",
+        "points": -1.222378,
+        "lo": -3.332171,
+        "hi": 0.887415,
+        "p": 0.256137
+      }
+    }
+  },
+  "note": "Fatigue terms are home-minus-away; a coefficient is the change in the fatigued team's margin per unit (e.g. per back-to-back)."
+}

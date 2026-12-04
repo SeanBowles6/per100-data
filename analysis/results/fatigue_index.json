@@ -1,0 +1,322 @@
+{
+  "fit_seasons": [
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25"
+  ],
+  "test_season": "2025-26",
+  "team": {
+    "weights": {
+      "b2b": -2.766978,
+      "three_in_four": -0.381849,
+      "tz_abs": -0.304337,
+      "altitude_gain_1000ft": -0.34729
+    },
+    "ci": {
+      "b2b": [
+        -3.630904,
+        -1.903052
+      ],
+      "three_in_four": [
+        -1.124312,
+        0.360614
+      ],
+      "tz_abs": [
+        -0.70987,
+        0.101196
+      ],
+      "altitude_gain_1000ft": [
+        -0.806724,
+        0.112143
+      ]
+    },
+    "dropped_positive": [
+      "travel_1000mi"
+    ],
+    "cap_points": 4.061838,
+    "cap_definition": "back-to-back + 3rd game in 4 nights + 3 time zones crossed",
+    "home_court_points": 1.816621,
+    "train_n": 4920
+  },
+  "player": {
+    "beta_per_minute": 0.005697,
+    "odds_ratio_per_10_min": 1.058624,
+    "odds_ratio_per_10_min_ci": [
+      1.041025,
+      1.076521
+    ],
+    "typical_games_7d": 3,
+    "flag_ratio": 1.25,
+    "train_n": 104265,
+    "role_coef_per_10_min": 0.241816
+  },
+  "validation": {
+    "team": {
+      "test_games": 1230,
+      "games_with_fatigue_gap": 1047,
+      "rmse_without": 14.59083,
+      "rmse_with": 14.568607,
+      "mse_gain": 0.648008,
+      "mse_gain_ci": [
+        -1.996748,
+        3.231569
+      ],
+      "log_loss_without": 0.59698,
+      "log_loss_with": 0.59708,
+      "log_loss_gain": -0.0001,
+      "log_loss_gain_ci": [
+        -0.005068,
+        0.005049
+      ],
+      "brier_without": 0.204549,
+      "brier_with": 0.20488,
+      "brier_gain_ci": [
+        -0.002617,
+        0.001997
+      ],
+      "calibration_slope": 0.630041,
+      "calibration_slope_ci": [
+        0.066498,
+        1.193583
+      ]
+    },
+    "team_calibration_bins": [
+      {
+        "bin": "Home much more tired",
+        "games": 163,
+        "mean_resid": 0.624631,
+        "lo": -1.72706,
+        "hi": 2.976321,
+        "predicted": 2.954593
+      },
+      {
+        "bin": "Home more tired",
+        "games": 181,
+        "mean_resid": -0.536835,
+        "lo": -2.508442,
+        "hi": 1.434771,
+        "predicted": 0.849158
+      },
+      {
+        "bin": "Even",
+        "games": 678,
+        "mean_resid": 0.222606,
+        "lo": -0.868391,
+        "hi": 1.313603,
+        "predicted": 0.035652
+      },
+      {
+        "bin": "Away more tired",
+        "games": 71,
+        "mean_resid": -1.637359,
+        "lo": -5.034459,
+        "hi": 1.759742,
+        "predicted": -0.8211
+      },
+      {
+        "bin": "Away much more tired",
+        "games": 137,
+        "mean_resid": -3.103156,
+        "lo": -5.674565,
+        "hi": -0.531747,
+        "predicted": -2.840854
+      }
+    ],
+    "player": {
+      "test_player_games": 26568,
+      "test_new_injuries": 615,
+      "flagged_share": 0.043586,
+      "flagged": {
+        "events": 31,
+        "n": 1158,
+        "rate": 26.770294,
+        "lo": 18.922693,
+        "hi": 37.747224
+      },
+      "not_flagged": {
+        "events": 584,
+        "n": 25410,
+        "rate": 22.983078,
+        "lo": 21.211438,
+        "hi": 24.898925
+      },
+      "risk_ratio": {
+        "ratio": 1.164783,
+        "lo": 0.815565,
+        "hi": 1.663533
+      },
+      "risk_ratio_adjusted": {
+        "ratio": 1.145384,
+        "lo": 0.800098,
+        "hi": 1.63968
+      },
+      "auc_workload_ratio": 0.501579,
+      "auc_role_only": 0.607662,
+      "auc_role_plus_workload": 0.600779,
+      "test_odds_ratio_per_10_min": 1.001609,
+      "test_odds_ratio_per_10_min_ci": [
+        0.971763,
+        1.032372
+      ]
+    },
+    "player_excess_bins": [
+      {
+        "bin": "30+ under",
+        "events": 119,
+        "n": 4099,
+        "rate": 29.031471,
+        "lo": 24.316152,
+        "hi": 34.628719,
+        "mean_odds_ratio": 0.759454
+      },
+      {
+        "bin": "10-30 under",
+        "events": 99,
+        "n": 5528,
+        "rate": 17.908828,
+        "lo": 14.732804,
+        "hi": 21.754406,
+        "mean_odds_ratio": 0.897033
+      },
+      {
+        "bin": "Typical (\u00b110)",
+        "events": 226,
+        "n": 9857,
+        "rate": 22.927869,
+        "lo": 20.153704,
+        "hi": 26.073736,
+        "mean_odds_ratio": 0.999276
+      },
+      {
+        "bin": "10-30 over",
+        "events": 114,
+        "n": 4544,
+        "rate": 25.088028,
+        "lo": 20.92622,
+        "hi": 30.052131,
+        "mean_odds_ratio": 1.114659
+      },
+      {
+        "bin": "30+ over",
+        "events": 57,
+        "n": 2540,
+        "rate": 22.440945,
+        "lo": 17.361444,
+        "hi": 28.962771,
+        "mean_odds_ratio": 1.261937
+      }
+    ],
+    "leave_one_season_out": [
+      {
+        "test_season": "2021-22",
+        "b2b_weight": -2.356414,
+        "calibration_slope": 0.932049,
+        "calibration_slope_ci": [
+          0.413527,
+          1.450571
+        ],
+        "mse_gain": 1.907842,
+        "mse_gain_ci": [
+          -0.425133,
+          4.334211
+        ],
+        "player_test_odds_ratio_per_10_min": 1.026605,
+        "player_test_odds_ratio_ci": [
+          0.9952,
+          1.059
+        ],
+        "player_auc_workload": 0.52304
+      },
+      {
+        "test_season": "2022-23",
+        "b2b_weight": -2.642669,
+        "calibration_slope": 0.866586,
+        "calibration_slope_ci": [
+          0.34988,
+          1.383293
+        ],
+        "mse_gain": 1.608429,
+        "mse_gain_ci": [
+          -0.550958,
+          3.759873
+        ],
+        "player_test_odds_ratio_per_10_min": 1.074356,
+        "player_test_odds_ratio_ci": [
+          1.038001,
+          1.111985
+        ],
+        "player_auc_workload": 0.557683
+      },
+      {
+        "test_season": "2023-24",
+        "b2b_weight": -2.529719,
+        "calibration_slope": 1.00408,
+        "calibration_slope_ci": [
+          0.466519,
+          1.541641
+        ],
+        "mse_gain": 2.082158,
+        "mse_gain_ci": [
+          -0.05182,
+          4.274147
+        ],
+        "player_test_odds_ratio_per_10_min": 1.077105,
+        "player_test_odds_ratio_ci": [
+          1.041386,
+          1.11405
+        ],
+        "player_auc_workload": 0.562881
+      },
+      {
+        "test_season": "2024-25",
+        "b2b_weight": -2.132705,
+        "calibration_slope": 1.157154,
+        "calibration_slope_ci": [
+          0.573815,
+          1.740493
+        ],
+        "mse_gain": 2.50093,
+        "mse_gain_ci": [
+          0.287666,
+          4.825704
+        ],
+        "player_test_odds_ratio_per_10_min": 1.05814,
+        "player_test_odds_ratio_ci": [
+          1.02851,
+          1.088625
+        ],
+        "player_auc_workload": 0.54882
+      },
+      {
+        "test_season": "2025-26",
+        "b2b_weight": -2.766978,
+        "calibration_slope": 0.630041,
+        "calibration_slope_ci": [
+          0.066498,
+          1.193583
+        ],
+        "mse_gain": 0.648008,
+        "mse_gain_ci": [
+          -1.99694,
+          3.185771
+        ],
+        "player_test_odds_ratio_per_10_min": 1.001609,
+        "player_test_odds_ratio_ci": [
+          0.971763,
+          1.032372
+        ],
+        "player_auc_workload": 0.501579
+      }
+    ]
+  },
+  "index_distribution_test": {
+    "share_zero": 0.314634,
+    "quantiles": {
+      "0.5": 7.5,
+      "0.75": 22.5,
+      "0.9": 77.5,
+      "0.99": 90.2
+    }
+  }
+}

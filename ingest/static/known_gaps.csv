@@ -1,0 +1,4 @@
+# Date ranges where a source omits data, confirmed by re-fetching. Tests skip these ranges;
+# the analysis is built so these gaps do not bias it (see docs/known_issues.md).
+start_date,end_date,source,issue
+2026-10-20,2026-11-11,cdn.nba.com box scores,"Inactive players are not listed (0 per game; 4-5 normally). Re-fetched 2026-12-04, still missing."
