@@ -1,0 +1,121 @@
+{
+  "question": "In rest-mismatch games, how often does the rested team win?",
+  "definition": "one team on 0 days rest (2nd night of a back-to-back), the other on 1+ days",
+  "n_games": 6071,
+  "n_mismatch": 1539,
+  "share_of_games": 0.2535,
+  "rested_team_better_rated_share": 0.495127,
+  "expected_model": {
+    "formula": "home_win ~ rating_diff + neutral_site",
+    "fit_on": 4532,
+    "params": {
+      "Intercept": 0.279105,
+      "rating_diff": 0.130904,
+      "neutral_site": -0.576181
+    }
+  },
+  "groups": {
+    "All rest-mismatch games": {
+      "games": 1539,
+      "win_rate": 0.573749,
+      "win_lo": 0.548889,
+      "win_hi": 0.598243,
+      "expected": 0.503064,
+      "edge": 0.070685,
+      "edge_lo": 0.047542,
+      "edge_hi": 0.093828
+    },
+    "Rested team at home": {
+      "games": 860,
+      "win_rate": 0.6,
+      "win_lo": 0.566883,
+      "win_hi": 0.632227,
+      "expected": 0.55484,
+      "edge": 0.04516,
+      "edge_lo": 0.014096,
+      "edge_hi": 0.076224
+    },
+    "Rested team on the road": {
+      "games": 679,
+      "win_rate": 0.540501,
+      "win_lo": 0.502893,
+      "win_hi": 0.577653,
+      "expected": 0.437487,
+      "edge": 0.103013,
+      "edge_lo": 0.068322,
+      "edge_hi": 0.137705
+    },
+    "1 day off": {
+      "games": 1147,
+      "win_rate": 0.562337,
+      "win_lo": 0.533466,
+      "win_hi": 0.590791,
+      "expected": 0.50615,
+      "edge": 0.056187,
+      "edge_lo": 0.029447,
+      "edge_hi": 0.082927
+    },
+    "2+ days off": {
+      "games": 392,
+      "win_rate": 0.607143,
+      "win_lo": 0.55798,
+      "win_hi": 0.654226,
+      "expected": 0.494037,
+      "edge": 0.113106,
+      "edge_lo": 0.066912,
+      "edge_hi": 0.159299
+    }
+  },
+  "by_season": {
+    "2021-22": {
+      "games": 331,
+      "win_rate": 0.592145,
+      "win_lo": 0.53844,
+      "win_hi": 0.643736,
+      "expected": 0.510529,
+      "edge": 0.081616,
+      "edge_lo": 0.031105,
+      "edge_hi": 0.132127
+    },
+    "2022-23": {
+      "games": 291,
+      "win_rate": 0.591065,
+      "win_lo": 0.533749,
+      "win_hi": 0.646009,
+      "expected": 0.520125,
+      "edge": 0.07094,
+      "edge_lo": 0.01616,
+      "edge_hi": 0.125721
+    },
+    "2023-24": {
+      "games": 308,
+      "win_rate": 0.581169,
+      "win_lo": 0.525401,
+      "win_hi": 0.634937,
+      "expected": 0.498931,
+      "edge": 0.082238,
+      "edge_lo": 0.030873,
+      "edge_hi": 0.133603
+    },
+    "2024-25": {
+      "games": 308,
+      "win_rate": 0.577922,
+      "win_lo": 0.522137,
+      "win_hi": 0.631787,
+      "expected": 0.489006,
+      "edge": 0.088916,
+      "edge_lo": 0.038042,
+      "edge_hi": 0.139789
+    },
+    "2025-26": {
+      "games": 301,
+      "win_rate": 0.524917,
+      "win_lo": 0.468544,
+      "win_hi": 0.580662,
+      "expected": 0.496977,
+      "edge": 0.02794,
+      "edge_lo": -0.023434,
+      "edge_hi": 0.079314
+    }
+  }
+}
