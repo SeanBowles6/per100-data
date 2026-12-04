@@ -15,6 +15,9 @@ on:
     - cron: "23 11 * 1-6,10-12 *"
     - cron: "7 18 * 1-6,10-12 *"
     - cron: "7 19 * 1-6,10-12 *"
+  push:  # TEMPORARY: test run on the feature branch before merge; removed in the next commit
+    branches: [claude/dreamy-cannon-dffykf]
+    paths: [.github/workflows/daily.yml]
   workflow_dispatch:
     inputs:
       run:
@@ -40,6 +43,8 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             RUN="${{ inputs.run }}"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            RUN=morning  # TEMPORARY test trigger
           elif [ "${{ github.event.schedule }}" = "23 11 * 1-6,10-12 *" ]; then
             RUN=morning
           else
