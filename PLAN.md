@@ -29,12 +29,19 @@ injury reports in `nbainjuries` start in 2021-22).
 
 ## Phase 1 — Data foundation
 
+Decisions (approved 2026-12-04): venues come from each box score (not one arena per
+team); all games played (play-in, playoffs, Cup final) count toward fatigue, but the
+analysis uses regular-season games; history keeps one injury snapshot per game day
+(report nearest 5 p.m. ET), live runs keep every report they fetch.
+
+- [ ] Backfill 2021-22 → 2025-26 by enumerating game IDs on the CDN box-score archive; current season from the CDN schedule
+
 - [ ] Folders: `ingest/`, `transform/`, `analysis/`, `outputs/`, `tests/`, `data/` (Parquet)
 - [ ] Table `games`
 - [ ] Table `team_games` (one row per team per game)
 - [ ] Table `player_games` (minutes and basic stats)
 - [ ] Table `injury_snapshots` (report timestamp, player, team, status, reason)
-- [ ] Table `arenas` (static: team, lat/lon, time zone, elevation; values double-checked)
+- [ ] Table `venues` (static: venue, home team, lat/lon, time zone, elevation; values double-checked) — keyed by the arena in each box score so neutral sites (Las Vegas Cup, Mexico City, Paris, Berlin, London) get correct travel
 - [ ] Data-quality tests: expected row counts, no duplicate games, valid IDs
 
 ## Phase 2 — Fatigue features (per team game)
@@ -88,5 +95,6 @@ injury reports in `nbainjuries` start in 2021-22).
 
 _Newest first. One or two lines per finished step._
 
+- 2026-12-04 — Phase 0 approved with all four recommendations (venue table, all games count for fatigue, one injury snapshot per game day for history, PR to main). Starting Phase 1.
 - 2026-12-04 — Phase 0 done (awaiting approval). All sources pass from GitHub Actions and the cloud session except stats.nba.com (expected). History = enumerate game IDs on the CDN box-score archive; no residential IP needed. See docs/phase0_feasibility.md.
 - 2026-12-04 — Wrote PLAN.md and CLAUDE.md. Starting Phase 0.
