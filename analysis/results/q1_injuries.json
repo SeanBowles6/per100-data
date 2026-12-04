@@ -1,0 +1,811 @@
+{
+  "question": "Is the rate of new injuries higher after high-fatigue games?",
+  "unit": "regular-season player-game played, 2021-22 to 2025-26",
+  "n_player_games": 130833,
+  "n_players": 1027,
+  "new_injuries": 2584,
+  "overall": {
+    "events": 2584,
+    "n": 130833,
+    "rate": 19.750369,
+    "lo": 19.010394,
+    "hi": 20.518545
+  },
+  "heavy_load_threshold_minutes": 111.1,
+  "rates": [
+    {
+      "group": "road_b2b",
+      "label": "Road back-to-back",
+      "baseline_label": "All other games",
+      "fatigued": {
+        "events": 195,
+        "n": 12181,
+        "rate": 16.008538,
+        "lo": 13.927421,
+        "hi": 18.394826
+      },
+      "baseline": {
+        "events": 2389,
+        "n": 118652,
+        "rate": 20.134511,
+        "lo": 19.350692,
+        "hi": 20.949401
+      },
+      "risk_ratio": {
+        "ratio": 0.79508,
+        "lo": 0.687916,
+        "hi": 0.918937
+      },
+      "risk_ratio_adjusted": {
+        "ratio": 0.883404,
+        "lo": 0.763002,
+        "hi": 1.022805
+      }
+    },
+    {
+      "group": "b2b",
+      "label": "Back-to-back (any)",
+      "baseline_label": "Not a back-to-back",
+      "fatigued": {
+        "events": 366,
+        "n": 22668,
+        "rate": 16.146109,
+        "lo": 14.58544,
+        "hi": 17.870744
+      },
+      "baseline": {
+        "events": 2218,
+        "n": 108165,
+        "rate": 20.505709,
+        "lo": 19.677996,
+        "hi": 21.367478
+      },
+      "risk_ratio": {
+        "ratio": 0.787396,
+        "lo": 0.705624,
+        "hi": 0.878644
+      },
+      "risk_ratio_adjusted": {
+        "ratio": 0.882437,
+        "lo": 0.788473,
+        "hi": 0.987599
+      }
+    },
+    {
+      "group": "three_in_four",
+      "label": "3rd game in 4 days",
+      "baseline_label": "Not 3-in-4",
+      "fatigued": {
+        "events": 592,
+        "n": 33587,
+        "rate": 17.625867,
+        "lo": 16.272765,
+        "hi": 19.089298
+      },
+      "baseline": {
+        "events": 1992,
+        "n": 97246,
+        "rate": 20.484133,
+        "lo": 19.61261,
+        "hi": 21.393539
+      },
+      "risk_ratio": {
+        "ratio": 0.860464,
+        "lo": 0.785695,
+        "hi": 0.942349
+      },
+      "risk_ratio_adjusted": {
+        "ratio": 0.964528,
+        "lo": 0.877389,
+        "hi": 1.060321
+      }
+    },
+    {
+      "group": "heavy_load",
+      "label": "Top 10% minutes, last 7 days (\u2265111)",
+      "baseline_label": "Other 90%",
+      "fatigued": {
+        "events": 352,
+        "n": 13085,
+        "rate": 26.901032,
+        "lo": 24.264616,
+        "hi": 29.815149
+      },
+      "baseline": {
+        "events": 2232,
+        "n": 117748,
+        "rate": 18.955736,
+        "lo": 18.192376,
+        "hi": 19.750482
+      },
+      "risk_ratio": {
+        "ratio": 1.41915,
+        "lo": 1.270126,
+        "hi": 1.585659
+      },
+      "risk_ratio_adjusted": {
+        "ratio": 1.079339,
+        "lo": 0.959015,
+        "hi": 1.21476
+      }
+    },
+    {
+      "group": "b2b_road_vs_home",
+      "label": "Back-to-back on the road",
+      "baseline_label": "Back-to-back at home",
+      "fatigued": {
+        "events": 195,
+        "n": 12181,
+        "rate": 16.008538,
+        "lo": 13.927421,
+        "hi": 18.394826
+      },
+      "baseline": {
+        "events": 171,
+        "n": 10487,
+        "rate": 16.305903,
+        "lo": 14.053042,
+        "hi": 18.912995
+      },
+      "risk_ratio": {
+        "ratio": 0.981763,
+        "lo": 0.800853,
+        "hi": 1.203541
+      },
+      "risk_ratio_adjusted": {
+        "ratio": 0.970354,
+        "lo": 0.790958,
+        "hi": 1.19044
+      }
+    }
+  ],
+  "model": {
+    "outcome": "new_injury",
+    "n": 130833,
+    "events": 2584,
+    "pseudo_r2": 0.019981,
+    "terms": {
+      "b2b[T.True]": {
+        "label": "Back-to-back (at home)",
+        "odds_ratio": 0.82934,
+        "lo": 0.69666,
+        "hi": 0.98729,
+        "p": 0.035398
+      },
+      "road[T.True]": {
+        "label": "Road game (not b2b)",
+        "odds_ratio": 0.968408,
+        "lo": 0.882211,
+        "hi": 1.063028,
+        "p": 0.499728
+      },
+      "b2b[T.True]:road[T.True]": {
+        "label": "Extra effect of b2b on the road",
+        "odds_ratio": 1.051334,
+        "lo": 0.837306,
+        "hi": 1.32007,
+        "p": 0.666442
+      },
+      "three_in_four[T.True]": {
+        "label": "3rd game in 4 days",
+        "odds_ratio": 0.944104,
+        "lo": 0.849782,
+        "hi": 1.048895,
+        "p": 0.284143
+      },
+      "travel_1000mi": {
+        "label": "Travel, per 1,000 miles",
+        "odds_ratio": 0.951741,
+        "lo": 0.832366,
+        "hi": 1.088237,
+        "p": 0.469465
+      },
+      "tz_abs": {
+        "label": "Time zones crossed, per zone",
+        "odds_ratio": 0.995082,
+        "lo": 0.899996,
+        "hi": 1.100213,
+        "p": 0.923346
+      },
+      "altitude_gain_1000ft": {
+        "label": "Altitude gain, per 1,000 ft",
+        "odds_ratio": 0.936166,
+        "lo": 0.89171,
+        "hi": 0.982837,
+        "p": 0.007875
+      },
+      "min_last_7d_10": {
+        "label": "Minutes in last 7 days, per 10",
+        "odds_ratio": 1.048292,
+        "lo": 1.032183,
+        "hi": 1.064653,
+        "p": 0.0
+      },
+      "road_b2b_vs_rested_home": {
+        "label": "Road b2b vs rested home game (combined)",
+        "odds_ratio": 0.844368,
+        "lo": 0.716874,
+        "hi": 0.994536
+      }
+    }
+  },
+  "model_schedule_only": {
+    "outcome": "new_injury",
+    "n": 130833,
+    "events": 2584,
+    "pseudo_r2": 0.018271,
+    "terms": {
+      "b2b[T.True]": {
+        "label": "Back-to-back (at home)",
+        "odds_ratio": 0.835741,
+        "lo": 0.702041,
+        "hi": 0.994903,
+        "p": 0.043652
+      },
+      "road[T.True]": {
+        "label": "Road game (not b2b)",
+        "odds_ratio": 0.971233,
+        "lo": 0.88459,
+        "hi": 1.066362,
+        "p": 0.540377
+      },
+      "b2b[T.True]:road[T.True]": {
+        "label": "Extra effect of b2b on the road",
+        "odds_ratio": 1.044244,
+        "lo": 0.831643,
+        "hi": 1.311194,
+        "p": 0.709339
+      },
+      "three_in_four[T.True]": {
+        "label": "3rd game in 4 days",
+        "odds_ratio": 1.008275,
+        "lo": 0.909499,
+        "hi": 1.117779,
+        "p": 0.875508
+      },
+      "travel_1000mi": {
+        "label": "Travel, per 1,000 miles",
+        "odds_ratio": 0.947557,
+        "lo": 0.828571,
+        "hi": 1.083629,
+        "p": 0.431381
+      },
+      "tz_abs": {
+        "label": "Time zones crossed, per zone",
+        "odds_ratio": 0.993874,
+        "lo": 0.899318,
+        "hi": 1.098371,
+        "p": 0.904109
+      },
+      "altitude_gain_1000ft": {
+        "label": "Altitude gain, per 1,000 ft",
+        "odds_ratio": 0.93541,
+        "lo": 0.89111,
+        "hi": 0.981912,
+        "p": 0.006989
+      },
+      "road_b2b_vs_rested_home": {
+        "label": "Road b2b vs rested home game (combined)",
+        "odds_ratio": 0.847612,
+        "lo": 0.719661,
+        "hi": 0.998311
+      }
+    }
+  },
+  "rate_by_days_to_next_game": [
+    {
+      "days_to_next": 1,
+      "events": 616,
+      "n": 22981,
+      "rate": 26.804752,
+      "lo": 24.794327,
+      "hi": 28.973347
+    },
+    {
+      "days_to_next": 2,
+      "events": 1536,
+      "n": 82197,
+      "rate": 18.686813,
+      "lo": 17.783309,
+      "hi": 19.635303
+    },
+    {
+      "days_to_next": 3,
+      "events": 321,
+      "n": 19034,
+      "rate": 16.864558,
+      "lo": 15.130366,
+      "hi": 18.793724
+    },
+    {
+      "days_to_next": 4,
+      "events": 111,
+      "n": 6621,
+      "rate": 16.764839,
+      "lo": 13.940735,
+      "hi": 20.149357
+    }
+  ],
+  "sensitivity": {
+    "incl_questionable": {
+      "rates": [
+        {
+          "group": "road_b2b",
+          "label": "Road back-to-back",
+          "baseline_label": "All other games",
+          "fatigued": {
+            "events": 397,
+            "n": 12181,
+            "rate": 32.591741,
+            "lo": 29.582854,
+            "hi": 35.895344
+          },
+          "baseline": {
+            "events": 4427,
+            "n": 118652,
+            "rate": 37.310791,
+            "lo": 36.247307,
+            "hi": 38.404235
+          },
+          "risk_ratio": {
+            "ratio": 0.873521,
+            "lo": 0.789623,
+            "hi": 0.966332
+          },
+          "risk_ratio_adjusted": {
+            "ratio": 0.972365,
+            "lo": 0.877909,
+            "hi": 1.076984
+          }
+        },
+        {
+          "group": "b2b",
+          "label": "Back-to-back (any)",
+          "baseline_label": "Not a back-to-back",
+          "fatigued": {
+            "events": 727,
+            "n": 22668,
+            "rate": 32.071643,
+            "lo": 29.85612,
+            "hi": 34.445735
+          },
+          "baseline": {
+            "events": 4097,
+            "n": 108165,
+            "rate": 37.877317,
+            "lo": 36.755978,
+            "hi": 39.031479
+          },
+          "risk_ratio": {
+            "ratio": 0.846724,
+            "lo": 0.783529,
+            "hi": 0.915016
+          },
+          "risk_ratio_adjusted": {
+            "ratio": 0.952231,
+            "lo": 0.879289,
+            "hi": 1.031225
+          }
+        },
+        {
+          "group": "three_in_four",
+          "label": "3rd game in 4 days",
+          "baseline_label": "Not 3-in-4",
+          "fatigued": {
+            "events": 1104,
+            "n": 33587,
+            "rate": 32.86986,
+            "lo": 31.015848,
+            "hi": 34.830715
+          },
+          "baseline": {
+            "events": 3720,
+            "n": 97246,
+            "rate": 38.253501,
+            "lo": 37.066096,
+            "hi": 39.477385
+          },
+          "risk_ratio": {
+            "ratio": 0.859264,
+            "lo": 0.804369,
+            "hi": 0.917905
+          },
+          "risk_ratio_adjusted": {
+            "ratio": 0.960854,
+            "lo": 0.897085,
+            "hi": 1.029157
+          }
+        },
+        {
+          "group": "heavy_load",
+          "label": "Top 10% minutes, last 7 days (\u2265111)",
+          "baseline_label": "Other 90%",
+          "fatigued": {
+            "events": 706,
+            "n": 13085,
+            "rate": 53.95491,
+            "lo": 50.213091,
+            "hi": 57.95855
+          },
+          "baseline": {
+            "events": 4118,
+            "n": 117748,
+            "rate": 34.972993,
+            "lo": 33.938753,
+            "hi": 36.037575
+          },
+          "risk_ratio": {
+            "ratio": 1.542759,
+            "lo": 1.427329,
+            "hi": 1.667524
+          },
+          "risk_ratio_adjusted": {
+            "ratio": 1.126271,
+            "lo": 1.036666,
+            "hi": 1.22362
+          }
+        },
+        {
+          "group": "b2b_road_vs_home",
+          "label": "Back-to-back on the road",
+          "baseline_label": "Back-to-back at home",
+          "fatigued": {
+            "events": 397,
+            "n": 12181,
+            "rate": 32.591741,
+            "lo": 29.582854,
+            "hi": 35.895344
+          },
+          "baseline": {
+            "events": 330,
+            "n": 10487,
+            "rate": 31.467531,
+            "lo": 28.294039,
+            "hi": 34.98415
+          },
+          "risk_ratio": {
+            "ratio": 1.035726,
+            "lo": 0.897136,
+            "hi": 1.195725
+          },
+          "risk_ratio_adjusted": {
+            "ratio": 1.028245,
+            "lo": 0.890598,
+            "hi": 1.187166
+          }
+        }
+      ],
+      "model": {
+        "outcome": "new_injury_incl_questionable",
+        "n": 130833,
+        "events": 4824,
+        "pseudo_r2": 0.026157,
+        "terms": {
+          "b2b[T.True]": {
+            "label": "Back-to-back (at home)",
+            "odds_ratio": 0.923713,
+            "lo": 0.817553,
+            "hi": 1.043657,
+            "p": 0.202679
+          },
+          "road[T.True]": {
+            "label": "Road game (not b2b)",
+            "odds_ratio": 0.994355,
+            "lo": 0.931812,
+            "hi": 1.061095,
+            "p": 0.864377
+          },
+          "b2b[T.True]:road[T.True]": {
+            "label": "Extra effect of b2b on the road",
+            "odds_ratio": 1.060601,
+            "lo": 0.904105,
+            "hi": 1.244185,
+            "p": 0.470096
+          },
+          "three_in_four[T.True]": {
+            "label": "3rd game in 4 days",
+            "odds_ratio": 0.893252,
+            "lo": 0.824918,
+            "hi": 0.967248,
+            "p": 0.005435
+          },
+          "travel_1000mi": {
+            "label": "Travel, per 1,000 miles",
+            "odds_ratio": 1.010988,
+            "lo": 0.915774,
+            "hi": 1.116101,
+            "p": 0.82857
+          },
+          "tz_abs": {
+            "label": "Time zones crossed, per zone",
+            "odds_ratio": 1.003213,
+            "lo": 0.929731,
+            "hi": 1.082504,
+            "p": 0.934122
+          },
+          "altitude_gain_1000ft": {
+            "label": "Altitude gain, per 1,000 ft",
+            "odds_ratio": 0.961206,
+            "lo": 0.927691,
+            "hi": 0.995933,
+            "p": 0.028886
+          },
+          "min_last_7d_10": {
+            "label": "Minutes in last 7 days, per 10",
+            "odds_ratio": 1.054653,
+            "lo": 1.042123,
+            "hi": 1.067334,
+            "p": 0.0
+          },
+          "road_b2b_vs_rested_home": {
+            "label": "Road b2b vs rested home game (combined)",
+            "odds_ratio": 0.97416,
+            "lo": 0.86584,
+            "hi": 1.09603
+          }
+        }
+      }
+    },
+    "excl_injury_management": {
+      "rates": [
+        {
+          "group": "road_b2b",
+          "label": "Road back-to-back",
+          "baseline_label": "All other games",
+          "fatigued": {
+            "events": 185,
+            "n": 12181,
+            "rate": 15.187587,
+            "lo": 13.163562,
+            "hi": 17.517302
+          },
+          "baseline": {
+            "events": 2232,
+            "n": 118652,
+            "rate": 18.811314,
+            "lo": 18.053718,
+            "hi": 19.600067
+          },
+          "risk_ratio": {
+            "ratio": 0.807365,
+            "lo": 0.695748,
+            "hi": 0.936888
+          },
+          "risk_ratio_adjusted": {
+            "ratio": 0.867801,
+            "lo": 0.746625,
+            "hi": 1.008645
+          }
+        },
+        {
+          "group": "b2b",
+          "label": "Back-to-back (any)",
+          "baseline_label": "Not a back-to-back",
+          "fatigued": {
+            "events": 353,
+            "n": 22668,
+            "rate": 15.572613,
+            "lo": 14.04093,
+            "hi": 17.268457
+          },
+          "baseline": {
+            "events": 2064,
+            "n": 108165,
+            "rate": 19.081958,
+            "lo": 18.283544,
+            "hi": 19.91453
+          },
+          "risk_ratio": {
+            "ratio": 0.816091,
+            "lo": 0.729639,
+            "hi": 0.912786
+          },
+          "risk_ratio_adjusted": {
+            "ratio": 0.882802,
+            "lo": 0.787125,
+            "hi": 0.990108
+          }
+        },
+        {
+          "group": "three_in_four",
+          "label": "3rd game in 4 days",
+          "baseline_label": "Not 3-in-4",
+          "fatigued": {
+            "events": 569,
+            "n": 33587,
+            "rate": 16.941078,
+            "lo": 15.615156,
+            "hi": 18.377486
+          },
+          "baseline": {
+            "events": 1848,
+            "n": 97246,
+            "rate": 19.003352,
+            "lo": 18.164013,
+            "hi": 19.880691
+          },
+          "risk_ratio": {
+            "ratio": 0.891478,
+            "lo": 0.812191,
+            "hi": 0.978506
+          },
+          "risk_ratio_adjusted": {
+            "ratio": 0.962178,
+            "lo": 0.873498,
+            "hi": 1.059861
+          }
+        },
+        {
+          "group": "heavy_load",
+          "label": "Top 10% minutes, last 7 days (\u2265111)",
+          "baseline_label": "Other 90%",
+          "fatigued": {
+            "events": 335,
+            "n": 13085,
+            "rate": 25.601834,
+            "lo": 23.031651,
+            "hi": 28.45048
+          },
+          "baseline": {
+            "events": 2082,
+            "n": 117748,
+            "rate": 17.681829,
+            "lo": 16.944644,
+            "hi": 18.450484
+          },
+          "risk_ratio": {
+            "ratio": 1.447918,
+            "lo": 1.291973,
+            "hi": 1.622685
+          },
+          "risk_ratio_adjusted": {
+            "ratio": 1.073784,
+            "lo": 0.951008,
+            "hi": 1.212411
+          }
+        },
+        {
+          "group": "b2b_road_vs_home",
+          "label": "Back-to-back on the road",
+          "baseline_label": "Back-to-back at home",
+          "fatigued": {
+            "events": 185,
+            "n": 12181,
+            "rate": 15.187587,
+            "lo": 13.163562,
+            "hi": 17.517302
+          },
+          "baseline": {
+            "events": 168,
+            "n": 10487,
+            "rate": 16.019834,
+            "lo": 13.788017,
+            "hi": 18.606091
+          },
+          "risk_ratio": {
+            "ratio": 0.948049,
+            "lo": 0.770597,
+            "hi": 1.166365
+          },
+          "risk_ratio_adjusted": {
+            "ratio": 0.936466,
+            "lo": 0.760557,
+            "hi": 1.153061
+          }
+        }
+      ],
+      "model": {
+        "outcome": "new_injury_excl_management",
+        "n": 130833,
+        "events": 2417,
+        "pseudo_r2": 0.017967,
+        "terms": {
+          "b2b[T.True]": {
+            "label": "Back-to-back (at home)",
+            "odds_ratio": 0.852272,
+            "lo": 0.713541,
+            "hi": 1.017974,
+            "p": 0.077827
+          },
+          "road[T.True]": {
+            "label": "Road game (not b2b)",
+            "odds_ratio": 0.971851,
+            "lo": 0.881139,
+            "hi": 1.071901,
+            "p": 0.567917
+          },
+          "b2b[T.True]:road[T.True]": {
+            "label": "Extra effect of b2b on the road",
+            "odds_ratio": 1.004693,
+            "lo": 0.798375,
+            "hi": 1.264327,
+            "p": 0.968158
+          },
+          "three_in_four[T.True]": {
+            "label": "3rd game in 4 days",
+            "odds_ratio": 0.939669,
+            "lo": 0.842329,
+            "hi": 1.048257,
+            "p": 0.264725
+          },
+          "travel_1000mi": {
+            "label": "Travel, per 1,000 miles",
+            "odds_ratio": 0.983929,
+            "lo": 0.856315,
+            "hi": 1.130562,
+            "p": 0.819193
+          },
+          "tz_abs": {
+            "label": "Time zones crossed, per zone",
+            "odds_ratio": 0.973291,
+            "lo": 0.876547,
+            "hi": 1.080713,
+            "p": 0.612281
+          },
+          "altitude_gain_1000ft": {
+            "label": "Altitude gain, per 1,000 ft",
+            "odds_ratio": 0.93513,
+            "lo": 0.890066,
+            "hi": 0.982475,
+            "p": 0.007778
+          },
+          "min_last_7d_10": {
+            "label": "Minutes in last 7 days, per 10",
+            "odds_ratio": 1.050531,
+            "lo": 1.033665,
+            "hi": 1.067673,
+            "p": 0.0
+          },
+          "road_b2b_vs_rested_home": {
+            "label": "Road b2b vs rested home game (combined)",
+            "odds_ratio": 0.832168,
+            "lo": 0.701416,
+            "hi": 0.987293
+          }
+        }
+      }
+    }
+  },
+  "by_season": [
+    {
+      "season": "2021-22",
+      "events": 450,
+      "n": 25944,
+      "rate": 17.345051,
+      "lo": 15.826405,
+      "hi": 19.006607
+    },
+    {
+      "season": "2022-23",
+      "events": 519,
+      "n": 25800,
+      "rate": 20.116279,
+      "lo": 18.473193,
+      "hi": 21.902247
+    },
+    {
+      "season": "2023-24",
+      "events": 464,
+      "n": 26305,
+      "rate": 17.639232,
+      "lo": 16.117462,
+      "hi": 19.301865
+    },
+    {
+      "season": "2024-25",
+      "events": 536,
+      "n": 26216,
+      "rate": 20.445529,
+      "lo": 18.801391,
+      "hi": 22.230186
+    },
+    {
+      "season": "2025-26",
+      "events": 615,
+      "n": 26568,
+      "rate": 23.148148,
+      "lo": 21.407725,
+      "hi": 25.026447
+    }
+  ]
+}
