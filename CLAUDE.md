@@ -34,5 +34,9 @@ finish a step, tick its checkbox and add a one-line entry to the progress log (n
 - Cron schedules are UTC; the owner is in US Eastern time.
 - Per100 palette: `#ecc8af`, `#e7ad99`, `#ce796b`.
 
-## Layout (from Phase 1)
+## Layout
 `ingest/` → `transform/` → `analysis/` → `outputs/` (JSON for the site), `data/` (Parquet), `tests/`.
+- Tables: see docs/data_dictionary.md. Query them with `transform.db.connect()` (DuckDB views).
+- `python -m pytest -q` runs unit tests and data-quality checks; keep it green.
+- Source-data errors go in `ingest/static/corrections.csv` with a note, never silent fixes.
+- Injury PDFs: download with our session (no `Host` header), parse with nbainjuries local mode.

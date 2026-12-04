@@ -34,15 +34,21 @@ team); all games played (play-in, playoffs, Cup final) count toward fatigue, but
 analysis uses regular-season games; history keeps one injury snapshot per game day
 (report nearest 5 p.m. ET), live runs keep every report they fetch.
 
-- [ ] Backfill 2021-22 → 2025-26 by enumerating game IDs on the CDN box-score archive; current season from the CDN schedule
+- [x] Backfill 2021-22 → 2025-26 by enumerating game IDs on the CDN box-score archive; current season from the CDN schedule
+- [x] Folders: `ingest/`, `transform/`, `analysis/`, `outputs/`, `tests/`, `data/` (Parquet)
+- [x] Table `games` (6,927 games through 2026-12-03)
+- [x] Table `team_games` (one row per team per game)
+- [x] Table `player_games` (minutes and basic stats; 236,535 rows incl. DNPs)
+- [x] Table `injury_snapshots` (report timestamp, player, team, status, reason; 1,101 daily reports, none missing)
+- [x] Table `venues` (48 arena IDs / 41 buildings) — keyed by the arena in each box score so neutral sites get correct travel; checked against OSM + terrain model (docs/venue_verification.md)
+- [x] Table `schedule` (current season incl. future games, for Phase 5)
+- [x] Data-quality tests: expected row counts, no duplicate games, valid IDs, scores/minutes add up, venue time zones, injury coverage (46 tests)
+- [x] Repair path for broken source data: PBP rebuild (1 game) + documented corrections (ingest/static/corrections.csv)
+- [x] Workflows: `tests.yml` on every push; `backfill.yml` (manual) rebuilds seasons in Actions and commits data
+- [x] docs/data_dictionary.md
 
-- [ ] Folders: `ingest/`, `transform/`, `analysis/`, `outputs/`, `tests/`, `data/` (Parquet)
-- [ ] Table `games`
-- [ ] Table `team_games` (one row per team per game)
-- [ ] Table `player_games` (minutes and basic stats)
-- [ ] Table `injury_snapshots` (report timestamp, player, team, status, reason)
-- [ ] Table `venues` (static: venue, home team, lat/lon, time zone, elevation; values double-checked) — keyed by the arena in each box score so neutral sites (Las Vegas Cup, Mexico City, Paris, Berlin, London) get correct travel
-- [ ] Data-quality tests: expected row counts, no duplicate games, valid IDs
+Carried to Phase 3: link injury-report names to player IDs (97.9% match on exact
+name within a season); decide whether "Injury Management" counts as an injury.
 
 ## Phase 2 — Fatigue features (per team game)
 
@@ -95,6 +101,7 @@ analysis uses regular-season games; history keeps one injury snapshot per game d
 
 _Newest first. One or two lines per finished step._
 
+- 2026-12-04 — Phase 1 done (awaiting approval). Backfill run from the cloud session (same CDN access as Actions). Found and fixed: 1 stale box score (rebuilt from PBP), 2 wrong player-minute values, nbainjuries layout switch on 2023-05-02, Akamai 403s on nbainjuries' Chrome UA, Mexico City arena coordinates. 46/46 tests pass.
 - 2026-12-04 — Phase 0 approved with all four recommendations (venue table, all games count for fatigue, one injury snapshot per game day for history, PR to main). Starting Phase 1.
 - 2026-12-04 — Phase 0 done (awaiting approval). All sources pass from GitHub Actions and the cloud session except stats.nba.com (expected). History = enumerate game IDs on the CDN box-score archive; no residential IP needed. See docs/phase0_feasibility.md.
 - 2026-12-04 — Wrote PLAN.md and CLAUDE.md. Starting Phase 0.
