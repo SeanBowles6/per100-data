@@ -27,22 +27,15 @@ from typing import Callable
 from zoneinfo import ZoneInfo
 
 import requests
+from nba_api.live.nba.library.http import NBALiveHTTP
 
 TIMEOUT = 30  # seconds per HTTP call
 EASTERN = ZoneInfo("America/New_York")
 
-# Browser-like headers. cdn.nba.com and the injury PDF host reject some default
-# python User-Agents; these are the same headers nba_api sends.
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-    ),
-    "Accept": "application/json, text/plain, */*",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Referer": "https://www.nba.com/",
-    "Origin": "https://www.nba.com",
-}
+# Reuse nba_api's browser-like headers for every cdn.nba.com request. Akamai
+# rejects some header sets (found in Phase 0: a Chrome User-Agent sent from
+# python-requests gets "403 Access Denied", nba_api's Firefox set does not).
+HEADERS = dict(NBALiveHTTP.headers)
 
 CDN = "https://cdn.nba.com/static/json"
 # Opening night 2021-22: Nets at Bucks, 2021-10-19.

@@ -4,6 +4,13 @@ name: Feasibility probe
 
 on:
   workflow_dispatch:
+  # workflow_dispatch only appears once this file is on the default branch, so
+  # also run when the probe itself changes on a working branch.
+  push:
+    branches: ["claude/**"]
+    paths:
+      - ingest/probe_sources.py
+      - .github/workflows/feasibility.yml
 
 permissions:
   contents: read
