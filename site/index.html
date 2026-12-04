@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fatigue Board · Per100</title>
+<meta name="description" content="Tonight's NBA games, with each team's schedule fatigue: back-to-backs, travel, time zones and altitude.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./">Per<b>100</b> · NBA fatigue</a>
+  <nav><a href="./" aria-current="page">Tonight</a><a href="team.html">Teams</a><a href="doc.html?d=findings">Findings</a><a href="doc.html?d=methodology">Methodology</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="head">
+    <div>
+      <h1 id="title">Tonight's fatigue board</h1>
+      <p id="lede">How much each team's schedule is expected to cost it tonight, in points of final margin, with the injury report.</p>
+    </div>
+    <div class="fresh" id="fresh">Loading…</div>
+  </div>
+  <section class="board" id="board" aria-live="polite"></section>
+
+  <section class="key">
+    <div><h3>Fatigue index</h3><div id="legend"></div>
+      <p>0 is a fully rested team. A plain back-to-back is 68. 100 is a back-to-back that is also the 3rd game in 4 nights after crossing 3 time zones.</p></div>
+    <div><h3>Where the numbers come from</h3>
+      <p>Weights are each factor's cost in points of final margin, fit on 2021-22 to 2024-25 after controlling for team quality and tested on 2025-26. A back-to-back costs about 2.8 points; travel distance on its own adds nothing.</p></div>
+    <div><h3>Minutes this week</h3>
+      <p>Each team's top players by minutes per game, against their usual week (season minutes per game × 3). Shown for context only: heavy weeks did not predict injuries out of sample. <a href="doc.html?d=fatigue_index">Details</a>.</p></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <span>Data: cdn.nba.com box scores and official NBA injury reports. Not affiliated with the NBA.</span>
+  <span><a href="https://github.com/SeanBowles6/per100-data">Source and data on GitHub</a></span>
+</div></footer>
+
+<script src="assets/common.js"></script>
+<script src="assets/board.js"></script>
+</body>
+</html>

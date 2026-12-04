@@ -126,7 +126,27 @@ counts. The values come from `analysis/results/*.json`.
 
 ## Fetching from the site
 
-The files are plain static JSON in the repository. They can be fetched from
-`https://raw.githubusercontent.com/SeanBowles6/per100-data/main/outputs/tonight.json`.
-After Phase 6 they will also be on the GitHub Pages site. Phase 6 will test whether a
-Claude artifact can fetch them.
+The files are plain static JSON, published in two places:
+
+| Source | URL pattern | Notes |
+|---|---|---|
+| raw.githubusercontent | `https://raw.githubusercontent.com/SeanBowles6/per100-data/main/outputs/<file>` | Sends `Access-Control-Allow-Origin: *`; cached for 5 minutes (`max-age=300`). |
+| GitHub Pages | `https://seanbowles6.github.io/per100-data/data/<file>` | Redeployed after every daily run (`.github/workflows/pages.yml`). |
+
+Either works from a browser on another domain, so the Per100 site on Vercel can fetch them
+client-side, or fetch them server-side at build or request time and cache them
+(e.g. `fetch(url, { next: { revalidate: 300 } })` in Next.js). Read `meta.json` first:
+check `schema_version`, and use `generated_at_utc` to show how fresh the data is.
+
+### Claude artifacts (Phase 6 test)
+
+A Claude artifact **cannot** load this data live. The artifact sandbox allows scripts only
+from a short list of CDNs and silently blocks `fetch` to any other host, including
+raw.githubusercontent.com and github.io. A test artifact that tries raw.githubusercontent,
+GitHub Pages and jsDelivr reports what the browser returns for each.
+
+While Per100 is still an artifact, the options are:
+
+1. **Embed a snapshot.** Paste the current `tonight.json` / `findings.json` into the artifact.
+   It is simple and always works, but goes stale until it is republished.
+2. **Move to Vercel** (the plan). It fetches from raw.githubusercontent or Pages, as above.

@@ -104,10 +104,10 @@ show player workload as plain minutes vs the usual week, with no injury-risk lab
 
 ## Phase 6 — Display
 
-- [ ] GitHub Pages preview: tonight's fatigue board, team page (fatigue timeline + travel map), findings, methodology
-- [ ] Per100 palette: `#ecc8af`, `#e7ad99`, `#ce796b`
-- [ ] Test whether a Claude artifact can fetch JSON from raw.githubusercontent / Pages URLs; report back
-- [ ] Document the JSON format for Per100 on Vercel
+- [x] GitHub Pages preview: tonight's fatigue board, team page (fatigue timeline + travel map), findings, methodology
+- [x] Per100 palette: `#ecc8af`, `#e7ad99`, `#ce796b`
+- [x] Test whether a Claude artifact can fetch JSON from raw.githubusercontent / Pages URLs; report back
+- [x] Document the JSON format for Per100 on Vercel
 
 ## Phase 7 — Portfolio packaging
 
@@ -121,6 +121,8 @@ show player workload as plain minutes vs the usual week, with no injury-risk lab
 
 _Newest first. One or two lines per finished step._
 
+- 2026-12-04 — Phase 6 done (awaiting approval). Static Pages site (board, team pages with fatigue strip and Leaflet travel map, findings and methodology rendered from docs/), Pages workflow chained to the daily run. Artifacts can't fetch the JSON (sandbox blocks other hosts); Vercel can (raw.githubusercontent sends CORS *). Documented in docs/json_format.md.
+- 2026-12-04 — Phase 5 approved, PR #3 merged. Starting Phase 6.
 - 2026-12-04 — Phase 5 done (awaiting approval). Daily morning/afternoon workflow, tested on GitHub Actions (32 s run; past-season files byte-identical on the runner). Site JSON in outputs/. Found and fixed a bogus player id in a 2025-26 box score (corrections.csv) and two sources of non-deterministic output. 126 tests pass.
 - 2026-12-04 — Phase 4 approved, PR #2 merged. Starting Phase 5.
 - 2026-12-04 — Phase 4 done (awaiting approval). Team index: back-to-back −2.77, 3-in-4 −0.38, tz −0.30/zone, altitude −0.35/1,000 ft; 2025-26 calibration slope 0.63 (0.07–1.19), 0.87–1.16 in other held-out seasons. Player workload flag did not validate on 2025-26 (OR 1.00/10 min, AUC 0.50). 115 tests pass.

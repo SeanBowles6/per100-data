@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Team Fatigue · Per100</title>
+<meta name="description" content="An NBA team's season of schedule fatigue: back-to-backs, travel map and the games still to come.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./">Per<b>100</b> · NBA fatigue</a>
+  <nav><a href="./">Tonight</a><a href="team.html" aria-current="page">Teams</a><a href="doc.html?d=findings">Findings</a><a href="doc.html?d=methodology">Methodology</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="head">
+    <div>
+      <h1 id="title">Team fatigue</h1>
+      <p id="lede">Every game of the season, played and still to come, with its schedule fatigue.</p>
+    </div>
+    <div class="pick"><label for="team" class="fresh">Team</label><select id="team"></select></div>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="panel">
+    <h2 id="strip-title">Fatigue, game by game</h2>
+    <p class="sub">Each bar is one game: taller and darker = more tired. Faded bars are projected from the schedule. Hover or tap a bar for details.</p>
+    <div class="fig" id="strip"></div>
+  </section>
+
+  <div class="two">
+    <section class="panel">
+      <h2>Travel map</h2>
+      <p class="sub">Solid line: trips so far. Dashed: the schedule ahead. Straight lines between arenas.</p>
+      <div id="map" role="img" aria-label="Map of the team's trips between arenas"></div>
+    </section>
+    <section class="panel">
+      <h2>Recent and next games</h2>
+      <p class="sub">Index 0–100; points = expected cost to the final margin.</p>
+      <div class="scroll"><table id="games"></table></div>
+    </section>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <span>Data: cdn.nba.com box scores and official NBA injury reports. Map © OpenStreetMap contributors © CARTO.</span>
+  <span><a href="https://github.com/SeanBowles6/per100-data">Source and data on GitHub</a></span>
+</div></footer>
+
+<script src="assets/common.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="assets/team.js"></script>
+</body>
+</html>
