@@ -122,7 +122,7 @@ SELECT
     elevation_ft,
     elevation_ft - prev_elevation_ft                                 AS altitude_change_ft
 FROM streaks
-ORDER BY season, team_id, tipoff_utc
+ORDER BY season, team_id, tipoff_utc, game_id
 """
 
 PLAYER_FEATURES_SQL = """
@@ -162,7 +162,7 @@ SELECT
 FROM p LEFT JOIN played_runs r USING (game_id, player_id)
 WINDOW last7 AS (PARTITION BY p.player_id ORDER BY game_date
                  RANGE BETWEEN INTERVAL 7 DAYS PRECEDING AND INTERVAL 1 DAY PRECEDING)
-ORDER BY season, p.player_id, tipoff_utc
+ORDER BY season, p.player_id, tipoff_utc, p.game_id  -- game_id breaks ties (traded the same day)
 """
 
 

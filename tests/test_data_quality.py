@@ -134,6 +134,13 @@ def test_player_game_unique(con):
     assert rows(con, "SELECT game_id, player_id FROM player_games GROUP BY 1, 2 HAVING count(*) > 1") == []
 
 
+def test_one_id_per_player_name(con):
+    """A name with two ids on one team in one season is almost always a box-score error
+    (e.g. a bogus id on the inactive list); fix it in corrections.csv."""
+    assert rows(con, """SELECT season, team, player_name, list(DISTINCT player_id)
+                        FROM player_games GROUP BY ALL HAVING count(DISTINCT player_id) > 1""") == []
+
+
 def test_player_ids_valid(con):
     assert rows(con, "SELECT * FROM player_games WHERE player_id IS NULL OR player_id <= 0 LIMIT 5") == []
 

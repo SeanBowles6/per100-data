@@ -145,6 +145,7 @@ SELECT i.*, s.season
 FROM injury_snapshots i
 JOIN (SELECT DISTINCT game_date, season FROM games) s USING (game_date)
 WHERE i.player_name IS NOT NULL
+ORDER BY i.report_ts_et, i.game_date, i.matchup, i.team, i.player_name, i.status, i.reason
 """
 
 EXPOSURE_SQL = f"""
@@ -205,7 +206,12 @@ ORDER BY e.game_date, e.game_id, e.player_id
 def link_players(listings: pd.DataFrame, roster: pd.DataFrame) -> pd.DataFrame:
     """Attach player_id by normalized name: first name + team + season, then name + season
     when only one player in that season has the name (covers trades between report and game)."""
-    roster = roster.assign(key=roster.player_name.map(normalize_name))
+    # Deterministic: if one name maps to several ids in a team-season, prefer the id with
+    # the most box-score rows (then the lower id), so reruns give byte-identical output.
+    if "n_rows" not in roster:
+        roster = roster.assign(n_rows=1)
+    roster = (roster.assign(key=roster.player_name.map(normalize_name))
+              .sort_values(["season", "key", "n_rows", "player_id"], ascending=[True, True, False, True]))
     listings = listings.assign(key=listings.player_name.map(normalize_name))
 
     by_team = roster.drop_duplicates(["season", "key", "team_name"])[["season", "key", "team_name", "player_id"]]
@@ -227,8 +233,8 @@ def build(con: duckdb.DuckDBPyConnection) -> tuple[pd.DataFrame, pd.DataFrame]:
     listings["body_part"] = listings.reason.map(body_part)
 
     roster = con.sql(
-        """SELECT DISTINCT p.season, p.player_id, p.player_name, t.team_name
-           FROM player_games p JOIN team_names t USING (team_id)"""
+        """SELECT p.season, p.player_id, p.player_name, t.team_name, count(*) AS n_rows
+           FROM player_games p JOIN team_names t USING (team_id) GROUP BY ALL"""
     ).df()
     listings = link_players(listings, roster)
     matched = listings.player_id.notna().mean()
