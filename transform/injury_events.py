@@ -19,8 +19,8 @@ Reason categories (only `injury` counts):
     other         trade pending, ineligible, coach's decision, blank
 
 Outputs:
-    data/injury_listings.parquet          every report row, categorized and linked to player_id
-    data/player_game_injury.parquet       one row per regular-season player-game played,
+    data/injury_listings/<season>.parquet     every report row, categorized and linked to player_id
+    data/player_game_injury/<season>.parquet  one row per regular-season player-game played,
                                           with the outcome and the fatigue features
 
 Usage:
@@ -36,7 +36,7 @@ import unicodedata
 import duckdb
 import pandas as pd
 
-from ingest.common import DATA_DIR
+
 
 log = logging.getLogger(__name__)
 
@@ -244,14 +244,14 @@ def build(con: duckdb.DuckDBPyConnection) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def main() -> None:
-    from transform.db import connect
+    from transform.db import connect, write_partitioned
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     con = connect()
     con.register("team_names", team_names())
     listings, exposure = build(con)
-    listings.to_parquet(DATA_DIR / "injury_listings.parquet", index=False)
-    exposure.to_parquet(DATA_DIR / "player_game_injury.parquet", index=False)
+    write_partitioned(listings, "injury_listings")
+    write_partitioned(exposure, "player_game_injury")
     log.info(
         "%d exposures, %d new injuries (%.2f per 1,000 player-games)",
         len(exposure), exposure.new_injury.sum(), 1000 * exposure.new_injury.mean(),

@@ -59,7 +59,7 @@ name within a season).
 - [x] Per player: minutes and games in the last 7 days, consecutive games played
 - [x] Unit tests for every feature (hand-built schedules with known answers; 9 tests)
 - [x] Data-quality checks on features (row counts, ranges, plausible b2b counts and travel per team-season)
-- [x] `transform/features.py` → `data/team_game_features.parquet`, `data/player_game_features.parquet`; added to backfill workflow
+- [x] `transform/features.py` → `data/team_game_features/`, `data/player_game_features/` (one file per season); added to backfill workflow
 
 ## Phase 3 — Analysis (scripts/notebooks with charts)
 
