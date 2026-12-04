@@ -70,6 +70,10 @@ Decisions (approved 2026-12-04):
 - "Injury Management" listings **count** as injuries.
 - Excluded from injury counts: rest, illness, personal, suspension, G League / two-way,
   COVID "Health and Safety Protocols", "Not With Team".
+- High-fatigue groups for rate comparisons: road back-to-back, any back-to-back, 3-in-4,
+  and player minutes in the last 7 days in the top 10%. Regressions use continuous features.
+- Q2 team quality = season-to-date point differential before the game, blended with last
+  season's early in the year (no future information).
 
 - [ ] Injury definition: new injury absences only; exclude rest, illness, personal, suspension
 - [ ] Q1: Is the rate of new injuries higher in high-fatigue games? (player-game level)
@@ -111,6 +115,7 @@ Decisions (approved 2026-12-04):
 
 _Newest first. One or two lines per finished step._
 
+- 2026-12-04 — Phase 2 approved, PR #1 merged. Starting Phase 3.
 - 2026-12-04 — Phase 2 done (awaiting approval). 13,854 team-game and 236,535 player-game feature rows; ~14.5 back-to-backs and ~43k miles per team-season, matching published figures. 64/64 tests pass.
 - 2026-12-04 — Phase 1 approved. Phase 3 injury definitions decided (see Phase 3). Starting Phase 2.
 - 2026-12-04 — Phase 1 done (awaiting approval). Backfill run from the cloud session (same CDN access as Actions). Found and fixed: 1 stale box score (rebuilt from PBP), 2 wrong player-minute values, nbainjuries layout switch on 2023-05-02, Akamai 403s on nbainjuries' Chrome UA, Mexico City arena coordinates. 46/46 tests pass.

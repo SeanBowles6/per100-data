@@ -28,8 +28,8 @@ Team-game features (data/team_game_features.parquet)
 Player-game features (data/player_game_features.parquet)
     min_last_7d        minutes played in the 7 calendar days before this game
     games_last_7d      games played in the 7 calendar days before this game
-    consecutive_games  consecutive games played including this one (0 if the player did not play);
-                       resets each season
+    consecutive_games  consecutive team games played including this one (0 if the player did
+                       not play); counted against the team schedule; resets each season
 
 Assumption: a team travels directly from one arena to the next. Teams sometimes
 fly home between road games when the schedule allows; that is not modelled
@@ -127,27 +127,43 @@ ORDER BY season, team_id, tipoff_utc
 """
 
 PLAYER_FEATURES_SQL = """
-WITH p AS (
-    SELECT pg.game_id, pg.season, pg.season_type, pg.game_date, pg.team_id, pg.team,
-           pg.player_id, pg.player_name, pg.played, pg.minutes, g.tipoff_utc
-    FROM player_games pg JOIN games g USING (game_id)
+WITH team_seq AS (  -- the team's game number within the season
+    SELECT t.game_id, t.team_id, g.tipoff_utc,
+           row_number() OVER (PARTITION BY t.team_id, t.season ORDER BY g.tipoff_utc) AS team_game_no
+    FROM team_games t JOIN games g USING (game_id)
 ),
-grp AS (  -- each game not played starts a new group, so a streak is a run of played games
-    SELECT *, sum((NOT played)::INT) OVER (PARTITION BY player_id, season ORDER BY tipoff_utc
-                                            ROWS UNBOUNDED PRECEDING) AS dnp_grp
-    FROM p
+p AS (
+    SELECT pg.game_id, pg.season, pg.season_type, pg.game_date, pg.team_id, pg.team,
+           pg.player_id, pg.player_name, pg.played, pg.minutes, ts.tipoff_utc, ts.team_game_no
+    FROM player_games pg JOIN team_seq ts USING (game_id, team_id)
+),
+breaks AS (
+    -- A run of consecutive games breaks when the player's previous game played was not the
+    -- team's previous game (counting by team schedule, so games where a box score omits an
+    -- inactive player still break the run) or the player changed teams.
+    SELECT game_id, player_id, season, tipoff_utc,
+           CASE WHEN lag(team_game_no) OVER w = team_game_no - 1
+                 AND lag(team_id) OVER w = team_id THEN 0 ELSE 1 END AS new_run
+    FROM p WHERE played
+    WINDOW w AS (PARTITION BY player_id, season ORDER BY tipoff_utc)
+),
+played_runs AS (
+    SELECT game_id, player_id,
+           sum(new_run) OVER (PARTITION BY player_id, season ORDER BY tipoff_utc
+                              ROWS UNBOUNDED PRECEDING) AS run_id
+    FROM breaks
 )
 SELECT
-    game_id, season, season_type, game_date, team_id, team, player_id, player_name, played, minutes,
+    p.game_id, season, season_type, game_date, team_id, team, p.player_id, player_name, played, minutes,
     coalesce(sum(minutes) OVER last7, 0)          AS min_last_7d,
     coalesce(sum(played::INT) OVER last7, 0)      AS games_last_7d,
-    CASE WHEN played THEN sum(played::INT) OVER (PARTITION BY player_id, season, dnp_grp
-                                                  ORDER BY tipoff_utc ROWS UNBOUNDED PRECEDING)
+    CASE WHEN played THEN row_number() OVER (PARTITION BY p.player_id, season, played, r.run_id
+                                             ORDER BY tipoff_utc)
          ELSE 0 END                               AS consecutive_games
-FROM grp
-WINDOW last7 AS (PARTITION BY player_id ORDER BY game_date
+FROM p LEFT JOIN played_runs r USING (game_id, player_id)
+WINDOW last7 AS (PARTITION BY p.player_id ORDER BY game_date
                  RANGE BETWEEN INTERVAL 7 DAYS PRECEDING AND INTERVAL 1 DAY PRECEDING)
-ORDER BY season, player_id, tipoff_utc
+ORDER BY season, p.player_id, tipoff_utc
 """
 
 

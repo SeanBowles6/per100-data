@@ -158,3 +158,22 @@ def test_player_load(con):
     assert list(p.min_last_7d) == [0, 30, 62, 62, 52]
     assert list(p.games_last_7d) == [0, 1, 2, 2, 2]
     assert list(p.consecutive_games) == [1, 2, 0, 1, 2]
+
+
+def test_streak_breaks_when_player_missing_from_box_score():
+    # Team plays 3 games; the player plays games 1 and 3 and is absent from game 2's box
+    # score entirely (the CDN omitted inactive players for part of 2026-27).
+    games = pd.DataFrame([(g, 1, f"2026-11-0{i}T00:00:00Z") for i, g in enumerate("abc", 1)],
+                         columns=["game_id", "arena_id", "tipoff_utc"])
+    tg = pd.DataFrame([(g, "2026-27", date(2026, 11, i)) for i, g in enumerate("abc", 1)],
+                      columns=["game_id", "season", "game_date"]).assign(team_id=1)
+    pg = pd.DataFrame(
+        [(g, "2026-27", "regular", date(2026, 11, i), 1, "T1", 7, "P", True, 30.0)
+         for i, g in ((1, "a"), (3, "c"))],
+        columns=["game_id", "season", "season_type", "game_date", "team_id", "team",
+                 "player_id", "player_name", "played", "minutes"],
+    )
+    c = duckdb.connect()
+    for name, df in (("games", games), ("team_games", tg), ("player_games", pg)):
+        c.register(name, df)
+    assert list(player_features(c).consecutive_games) == [1, 1]
