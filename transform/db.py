@@ -23,7 +23,7 @@ from ingest.common import DATA_DIR
 
 PARTITIONED = ["games", "team_games", "player_games", "injury_snapshots", "schedule",
                "team_game_features", "player_game_features", "injury_listings", "player_game_injury"]
-STATIC = ["venues"]  # single-file tables
+STATIC = ["venues", "injury_latest"]  # single-file tables
 
 
 def connect(data_dir: Path = DATA_DIR) -> duckdb.DuckDBPyConnection:

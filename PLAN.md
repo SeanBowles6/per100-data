@@ -93,11 +93,14 @@ separate player workload flag (minutes in the last 7 days relative to role).
 
 ## Phase 5 — Automation (cron is UTC; owner is US Eastern)
 
-- [ ] Morning run: last night's results → update features → tonight's fatigue board
-- [ ] Afternoon run (~2 p.m. ET): injury report refresh
-- [ ] Data checks on every run; failures fail the run (GitHub emails the owner)
-- [ ] Small JSON files in `outputs/` for the site
-- [ ] Document DST handling (ET = UTC-5 in winter, UTC-4 in summer)
+Decisions (approved 2026-12-04): show the team index with its points breakdown as context;
+show player workload as plain minutes vs the usual week, with no injury-risk label.
+
+- [x] Morning run: last night's results → update features → tonight's fatigue board (`pipeline/daily.py`, `.github/workflows/daily.yml`)
+- [x] Afternoon run (~2 p.m. ET): injury report refresh
+- [x] Data checks on every run; failures fail the run (GitHub emails the owner)
+- [x] Small JSON files in `outputs/` for the site (docs/json_format.md)
+- [x] Document DST handling (ET = UTC-5 in winter, UTC-4 in summer) (docs/automation.md)
 
 ## Phase 6 — Display
 

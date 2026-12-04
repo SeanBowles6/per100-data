@@ -71,6 +71,13 @@ The report does not carry player IDs. Matching names to `player_games` happens i
 ## schedule — current season, including future games
 Source: `scheduleLeagueV2.json`. `game_status` 1 = scheduled, 2 = live, 3 = final.
 Used for tonight's games (Phase 5) and to check the current season is fully loaded.
+Refreshed by every morning run. Cup knockout games appear with team id 0 until the
+teams are known; they are skipped until then.
+
+## injury_latest — the most recent injury report (Phase 5)
+`data/injury_latest.parquet`, overwritten by every run (`python -m ingest.daily latest`).
+Same columns as `injury_snapshots`. Used only for tonight's board; the history table
+keeps one report per game day (nearest 5 p.m. ET).
 
 ## venues — static
 Source: `ingest/static/venues.csv` (hand-entered, verified in `docs/venue_verification.md`).

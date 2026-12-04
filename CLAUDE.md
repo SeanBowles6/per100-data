@@ -35,7 +35,10 @@ finish a step, tick its checkbox and add a one-line entry to the progress log (n
 - Per100 palette: `#ecc8af`, `#e7ad99`, `#ce796b`.
 
 ## Layout
-`ingest/` → `transform/` → `analysis/` → `outputs/` (JSON for the site), `data/` (Parquet), `tests/`.
+`ingest/` → `transform/` → `analysis/` → `publish/` → `outputs/` (JSON for the site), `data/` (Parquet), `tests/`.
+- Daily runs: `pipeline/daily.py` via `.github/workflows/daily.yml` (docs/automation.md). JSON format: docs/json_format.md.
+- Every table is one Parquet file per season; rebuilds must be byte-identical for past seasons
+  (deterministic ORDER BY), so daily commits only touch the current season.
 - Tables: see docs/data_dictionary.md. Query them with `transform.db.connect()` (DuckDB views).
 - `python -m pytest -q` runs unit tests and data-quality checks; keep it green.
 - Source-data errors go in `ingest/static/corrections.csv` with a note, never silent fixes.
