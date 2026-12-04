@@ -18,6 +18,12 @@ finish a step, tick its checkbox and add a one-line entry to the progress log (n
 - Portfolio project: clean code, clear docs, honest methodology.
 
 ## Key facts
+- History comes from the cdn.nba.com box-score archive by enumerating game IDs
+  (see docs/phase0_feasibility.md). CDN requests must use nba_api's headers
+  (`NBALiveHTTP.headers`); Akamai 403s a Chrome UA from python-requests.
+- Use the venue in each box score for travel (Cup games in Las Vegas, international games).
+- The cloud session uses the `per100-data` environment (allows cdn.nba.com,
+  stats.nba.com, ak-static.cms.nba.com).
 - `stats.nba.com` (nba_api stats endpoints) blocks cloud/CI IPs, including GitHub
   Actions and cloud dev sessions. Some stats endpoints are no longer served at all
   (e.g. PlayByPlay, BoxScore*V2). Do not depend on them.

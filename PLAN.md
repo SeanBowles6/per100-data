@@ -16,16 +16,16 @@ injury reports in `nbainjuries` start in 2021-22).
 
 ## Phase 0 — Feasibility test
 
-- [ ] GitHub Actions workflow (`workflow_dispatch`) that tries each source and logs pass/fail
-  - [ ] cdn.nba.com scoreboard (current day)
-  - [ ] cdn.nba.com box score, current season
-  - [ ] cdn.nba.com box score, past season (2021-22)
-  - [ ] season schedule (static schedule file on the CDN, if available)
-  - [ ] injury report via `nbainjuries`
-  - [ ] one stats.nba.com call (expected to fail)
-- [ ] Run the same probe from the cloud dev session
-- [ ] Report results and recommend how to get pre-current-season history
-- [ ] If history needs a residential IP: stop and present options (e.g. one-time local backfill script that pushes to GitHub and deletes local files)
+- [x] GitHub Actions workflow (`workflow_dispatch`) that tries each source and logs pass/fail
+  - [x] cdn.nba.com scoreboard (current day)
+  - [x] cdn.nba.com box score, current season
+  - [x] cdn.nba.com box score, past season (2021-22)
+  - [x] season schedule (static schedule file on the CDN, if available)
+  - [x] injury report via `nbainjuries`
+  - [x] one stats.nba.com call (expected to fail)
+- [x] Run the same probe from the cloud dev session
+- [x] Report results and recommend how to get pre-current-season history
+- [x] If history needs a residential IP: stop and present options (e.g. one-time local backfill script that pushes to GitHub and deletes local files)
 
 ## Phase 1 — Data foundation
 
@@ -88,4 +88,5 @@ injury reports in `nbainjuries` start in 2021-22).
 
 _Newest first. One or two lines per finished step._
 
+- 2026-12-04 — Phase 0 done (awaiting approval). All sources pass from GitHub Actions and the cloud session except stats.nba.com (expected). History = enumerate game IDs on the CDN box-score archive; no residential IP needed. See docs/phase0_feasibility.md.
 - 2026-12-04 — Wrote PLAN.md and CLAUDE.md. Starting Phase 0.
