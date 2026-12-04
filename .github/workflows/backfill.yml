@@ -1,0 +1,58 @@
+# Rebuild one or more seasons from the NBA CDN and commit the Parquet files.
+# Manual only. Re-running a season overwrites its files, so it is safe to repeat.
+name: Backfill seasons
+
+on:
+  workflow_dispatch:
+    inputs:
+      seasons:
+        description: "Space-separated seasons, e.g. '2021-22 2022-23'"
+        required: true
+        default: "2021-22 2022-23 2023-24 2024-25 2025-26 2026-27"
+      injuries:
+        description: "Also rebuild injury snapshots (about 5 minutes per season)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-java@v4  # nbainjuries -> tabula-py needs Java
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: pip install -r requirements.txt
+
+      - name: Box scores
+        run: python -m ingest.backfill_games --seasons ${{ inputs.seasons }}
+      - name: Injury snapshots
+        if: inputs.injuries
+        run: python -m ingest.injuries --seasons ${{ inputs.seasons }}
+      - name: Venues
+        run: python -m ingest.venues
+      - name: Fatigue features
+        run: python -m transform.features
+      - name: Data-quality checks
+        run: python -m pytest -q
+
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "Backfill data: ${{ inputs.seasons }}"
+          git push

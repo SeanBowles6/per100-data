@@ -1,0 +1,7 @@
+# Known errors in cdn.nba.com box scores, found by tests/test_data_quality.py
+# (player minutes must sum to 240 per team in regulation) and checked against play-by-play.
+# corrected_value empty = error confirmed but no reliable fix; the data test accepts these rows.
+game_id,team_id,player_id,column,box_value,corrected_value,note
+0022100124,1610612751,203925,minutes,28.40,33.40,"Joe Harris: play-by-play on-court time 33.4 min; with it BKN totals exactly 240"
+0022500093,1610612745,201142,minutes,28.14,36.80,"Kevin Durant: play-by-play on-court time 36.8 min; with it HOU totals exactly 240"
+0022400061,1610612738,,minutes,,,"BOS player minutes total 244.3 in both box score and play-by-play; no reliable fix (1.8% over)"

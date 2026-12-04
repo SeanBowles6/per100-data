@@ -1,0 +1,119 @@
+# per100-data — Module 1: NBA Rest, Travel & Injury
+
+The data pipeline for **Per100**. This module asks: *do rest, travel and schedule
+density change injury risk and game results in the NBA?*
+
+**Constraints:** everything free (GitHub, GitHub Actions, GitHub Pages, free public
+data). Nothing stored on the owner's computer. Portfolio project: code quality,
+documentation and honest methodology matter as much as the results.
+
+**Analysis window:** 2021-22 through the current 2026-27 season (the official NBA
+injury reports in `nbainjuries` start in 2021-22).
+
+**Stack:** Python 3.11+, DuckDB, Parquet, pytest, GitHub Actions.
+
+---
+
+## Phase 0 — Feasibility test
+
+- [x] GitHub Actions workflow (`workflow_dispatch`) that tries each source and logs pass/fail
+  - [x] cdn.nba.com scoreboard (current day)
+  - [x] cdn.nba.com box score, current season
+  - [x] cdn.nba.com box score, past season (2021-22)
+  - [x] season schedule (static schedule file on the CDN, if available)
+  - [x] injury report via `nbainjuries`
+  - [x] one stats.nba.com call (expected to fail)
+- [x] Run the same probe from the cloud dev session
+- [x] Report results and recommend how to get pre-current-season history
+- [x] If history needs a residential IP: stop and present options (e.g. one-time local backfill script that pushes to GitHub and deletes local files)
+
+## Phase 1 — Data foundation
+
+Decisions (approved 2026-12-04): venues come from each box score (not one arena per
+team); all games played (play-in, playoffs, Cup final) count toward fatigue, but the
+analysis uses regular-season games; history keeps one injury snapshot per game day
+(report nearest 5 p.m. ET), live runs keep every report they fetch.
+
+- [x] Backfill 2021-22 → 2025-26 by enumerating game IDs on the CDN box-score archive; current season from the CDN schedule
+- [x] Folders: `ingest/`, `transform/`, `analysis/`, `outputs/`, `tests/`, `data/` (Parquet)
+- [x] Table `games` (6,927 games through 2026-12-03)
+- [x] Table `team_games` (one row per team per game)
+- [x] Table `player_games` (minutes and basic stats; 236,535 rows incl. DNPs)
+- [x] Table `injury_snapshots` (report timestamp, player, team, status, reason; 1,101 daily reports, none missing)
+- [x] Table `venues` (48 arena IDs / 41 buildings) — keyed by the arena in each box score so neutral sites get correct travel; checked against OSM + terrain model (docs/venue_verification.md)
+- [x] Table `schedule` (current season incl. future games, for Phase 5)
+- [x] Data-quality tests: expected row counts, no duplicate games, valid IDs, scores/minutes add up, venue time zones, injury coverage (46 tests)
+- [x] Repair path for broken source data: PBP rebuild (1 game) + documented corrections (ingest/static/corrections.csv)
+- [x] Workflows: `tests.yml` on every push; `backfill.yml` (manual) rebuilds seasons in Actions and commits data
+- [x] docs/data_dictionary.md
+
+Carried to Phase 3: link injury-report names to player IDs (97.9% match on exact
+name within a season).
+
+## Phase 2 — Fatigue features (per team game)
+
+- [x] Days of rest, back-to-back (with b2b type), road back-to-back, 3-in-4, 4-in-6
+- [x] Travel miles since last game (haversine between arenas; assumes direct travel)
+- [x] Time zones crossed and direction (east/west), measured at tip-off so DST switches are not counted as travel
+- [x] Altitude change; consecutive road games (home = NBA home team AND within 100 mi of usual arena)
+- [x] Per player: minutes and games in the last 7 days, consecutive games played
+- [x] Unit tests for every feature (hand-built schedules with known answers; 9 tests)
+- [x] Data-quality checks on features (row counts, ranges, plausible b2b counts and travel per team-season)
+- [x] `transform/features.py` → `data/team_game_features.parquet`, `data/player_game_features.parquet`; added to backfill workflow
+
+## Phase 3 — Analysis (scripts/notebooks with charts)
+
+Decisions (approved 2026-12-04):
+- New injury = player played in game G, then on the next injury report is listed Out
+  or Doubtful with an injury reason, with no listing for the same body part in the
+  previous 14 days. The injury is credited to game G's fatigue.
+- "Injury Management" listings **count** as injuries.
+- Excluded from injury counts: rest, illness, personal, suspension, G League / two-way,
+  COVID "Health and Safety Protocols", "Not With Team".
+
+- [ ] Injury definition: new injury absences only; exclude rest, illness, personal, suspension
+- [ ] Q1: Is the rate of new injuries higher in high-fatigue games? (player-game level)
+- [ ] Q2: Does fatigue affect point margin after controlling for team quality?
+- [ ] Q3: How often does the rested team win in rest-mismatch games?
+- [ ] Methods: rates with confidence intervals first, then logistic/linear regression
+- [ ] Frame against the NBA load-management report (no effect found) and Teramoto et al. (road back-to-backs ~3.5x injury rate)
+- [ ] Honest limitations: small samples, teams resting players (selection), injury-reporting changes, correlation ≠ causation
+
+## Phase 4 — Fatigue index
+
+- [ ] 0–100 score with weights taken from Phase 3 models (explainable)
+- [ ] Out-of-sample validation: fit on 2021-22 → 2024-25, test on 2025-26
+
+## Phase 5 — Automation (cron is UTC; owner is US Eastern)
+
+- [ ] Morning run: last night's results → update features → tonight's fatigue board
+- [ ] Afternoon run (~2 p.m. ET): injury report refresh
+- [ ] Data checks on every run; failures fail the run (GitHub emails the owner)
+- [ ] Small JSON files in `outputs/` for the site
+- [ ] Document DST handling (ET = UTC-5 in winter, UTC-4 in summer)
+
+## Phase 6 — Display
+
+- [ ] GitHub Pages preview: tonight's fatigue board, team page (fatigue timeline + travel map), findings, methodology
+- [ ] Per100 palette: `#ecc8af`, `#e7ad99`, `#ce796b`
+- [ ] Test whether a Claude artifact can fetch JSON from raw.githubusercontent / Pages URLs; report back
+- [ ] Document the JSON format for Per100 on Vercel
+
+## Phase 7 — Portfolio packaging
+
+- [ ] README: question, architecture diagram, key findings, how to run, data sources & attribution
+- [ ] 2–3 resume bullets with real numbers
+- [ ] Note on how future modules (e.g. NFL short weeks via nflverse) copy the pattern: ingest → transform → analyze → JSON outputs → site page
+
+---
+
+## Progress log
+
+_Newest first. One or two lines per finished step._
+
+- 2026-12-04 — Phase 2 done (awaiting approval). 13,854 team-game and 236,535 player-game feature rows; ~14.5 back-to-backs and ~43k miles per team-season, matching published figures. 64/64 tests pass.
+- 2026-12-04 — Phase 1 approved. Phase 3 injury definitions decided (see Phase 3). Starting Phase 2.
+- 2026-12-04 — Phase 1 done (awaiting approval). Backfill run from the cloud session (same CDN access as Actions). Found and fixed: 1 stale box score (rebuilt from PBP), 2 wrong player-minute values, nbainjuries layout switch on 2023-05-02, Akamai 403s on nbainjuries' Chrome UA, Mexico City arena coordinates. 46/46 tests pass.
+- 2026-12-04 — Phase 0 approved with all four recommendations (venue table, all games count for fatigue, one injury snapshot per game day for history, PR to main). Starting Phase 1.
+- 2026-12-04 — Phase 0 done (awaiting approval). All sources pass from GitHub Actions and the cloud session except stats.nba.com (expected). History = enumerate game IDs on the CDN box-score archive; no residential IP needed. See docs/phase0_feasibility.md.
+- 2026-12-04 — Wrote PLAN.md and CLAUDE.md. Starting Phase 0.

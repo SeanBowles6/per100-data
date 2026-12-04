@@ -1,0 +1,54 @@
+# NBA venues keyed by the arenaId in cdn.nba.com box scores.
+# A renamed building gets a new arenaId, so site_id groups IDs that are the same building.
+# lat/lon: arena centroid, entered by hand, checked against OpenStreetMap (docs/venue_verification.md).
+# elevation_ft: ground elevation at the arena, checked against Open-Meteo's terrain model.
+# osm_query: optional search text for the check when the current OSM name differs from the NBA name.
+arena_id,site_id,venue_name,city,country,home_team,lat,lon,elevation_ft,timezone,osm_query
+650,state_farm_arena,State Farm Arena,Atlanta,USA,ATL,33.7573,-84.3963,1010,America/New_York,
+17,td_garden,TD Garden,Boston,USA,BOS,42.3662,-71.0621,20,America/New_York,
+461,barclays_center,Barclays Center,Brooklyn,USA,BKN,40.6826,-73.9754,70,America/New_York,
+9,spectrum_center,Spectrum Center,Charlotte,USA,CHA,35.2251,-80.8392,740,America/New_York,
+66,united_center,United Center,Chicago,USA,CHI,41.8807,-87.6742,600,America/Chicago,
+1000006,cleveland_arena,Rocket Mortgage FieldHouse,Cleveland,USA,CLE,41.4965,-81.6882,620,America/New_York,"Rocket Arena, Cleveland"
+1000144,cleveland_arena,Rocket Arena,Cleveland,USA,CLE,41.4965,-81.6882,620,America/New_York,
+193,american_airlines_center,American Airlines Center,Dallas,USA,DAL,32.7905,-96.8103,440,America/Chicago,
+1000046,ball_arena,Ball Arena,Denver,USA,DEN,39.7487,-105.0077,5190,America/Denver,
+624,little_caesars_arena,Little Caesars Arena,Detroit,USA,DET,42.3411,-83.0553,600,America/New_York,
+1000011,chase_center,Chase Center,San Francisco,USA,GSW,37.7680,-122.3877,10,America/Los_Angeles,
+215,toyota_center,Toyota Center,Houston,USA,HOU,29.7508,-95.3621,50,America/Chicago,
+1000063,gainbridge_fieldhouse,Gainbridge Fieldhouse,Indianapolis,USA,IND,39.7640,-86.1555,715,America/Indiana/Indianapolis,
+137,crypto_com_arena,STAPLES Center,Los Angeles,USA,LAL,34.0430,-118.2673,270,America/Los_Angeles,"Crypto.com Arena, Los Angeles"
+1000069,crypto_com_arena,Crypto.com Arena,Los Angeles,USA,LAL,34.0430,-118.2673,270,America/Los_Angeles,
+1000137,intuit_dome,Intuit Dome,Inglewood,USA,LAC,33.9450,-118.3430,100,America/Los_Angeles,
+242,fedexforum,FedExForum,Memphis,USA,MEM,35.1382,-90.0506,260,America/Chicago,
+1000050,kaseya_center,FTX Arena,Miami,USA,MIA,25.7814,-80.1870,10,America/New_York,"Kaseya Center, Miami"
+1000100,kaseya_center,Kaseya Center,Miami,USA,MIA,25.7814,-80.1870,10,America/New_York,
+642,fiserv_forum,Fiserv Forum,Milwaukee,USA,MIL,43.0451,-87.9172,620,America/Chicago,
+61,target_center,Target Center,Minneapolis,USA,MIN,44.9795,-93.2761,830,America/Chicago,
+160,smoothie_king_center,Smoothie King Center,New Orleans,USA,NOP,29.9490,-90.0821,5,America/Chicago,
+30,madison_square_garden,Madison Square Garden,New York,USA,NYK,40.7505,-73.9934,50,America/New_York,
+1000052,paycom_center,Paycom Center,Oklahoma City,USA,OKC,35.4634,-97.5151,1200,America/Chicago,
+430,kia_center,Amway Center,Orlando,USA,ORL,28.5392,-81.3839,100,America/New_York,"Kia Center, Orlando"
+1000125,kia_center,Kia Center,Orlando,USA,ORL,28.5392,-81.3839,100,America/New_York,
+419,philadelphia_arena,Wells Fargo Center,Philadelphia,USA,PHI,39.9012,-75.1720,10,America/New_York,"Xfinity Mobile Arena, Philadelphia"
+1000152,philadelphia_arena,Xfinity Mobile Arena,Philadelphia,USA,PHI,39.9012,-75.1720,10,America/New_York,
+1000051,phoenix_arena,Footprint Center,Phoenix,USA,PHX,33.4457,-112.0712,1080,America/Phoenix,"Mortgage Matchup Center, Phoenix"
+1000159,phoenix_arena,Mortgage Matchup Center,Phoenix,USA,PHX,33.4457,-112.0712,1080,America/Phoenix,
+51,moda_center,Moda Center,Portland,USA,POR,45.5316,-122.6668,50,America/Los_Angeles,
+609,golden_1_center,Golden 1 Center,Sacramento,USA,SAC,38.5802,-121.4997,30,America/Los_Angeles,
+199,frost_bank_center,AT&T Center,San Antonio,USA,SAS,29.4270,-98.4375,650,America/Chicago,"Frost Bank Center, San Antonio"
+1000118,frost_bank_center,Frost Bank Center,San Antonio,USA,SAS,29.4270,-98.4375,650,America/Chicago,
+643,scotiabank_arena,Scotiabank Arena,Toronto,Canada,TOR,43.6435,-79.3791,270,America/Toronto,
+1000048,delta_center,Vivint Arena,Salt Lake City,USA,UTA,40.7683,-111.9011,4230,America/Denver,"Delta Center, Salt Lake City"
+1000106,delta_center,Delta Center,Salt Lake City,USA,UTA,40.7683,-111.9011,4230,America/Denver,
+77,capital_one_arena,Capital One Arena,Washington,USA,WAS,38.8981,-77.0209,50,America/New_York,
+606,t_mobile_arena,T-Mobile Arena,Las Vegas,USA,,36.1029,-115.1784,2140,America/Los_Angeles,
+1000080,moody_center,Moody Center,Austin,USA,,30.2818,-97.7323,550,America/Chicago,
+1000121,arena_cdmx,Arena CDMX,Mexico City,Mexico,,19.4976,-99.1752,7350,America/Mexico_City,"Arena Ciudad de México, Azcapotzalco"
+1000094,kaseya_center,Miami-Dade Arena,Miami,USA,MIA,25.7814,-80.1870,10,America/New_York,"Kaseya Center, Miami"
+1000145,phoenix_arena,PHX Arena,Phoenix,USA,PHX,33.4457,-112.0712,1080,America/Phoenix,"Mortgage Matchup Center, Phoenix"
+1,alamodome,Alamodome,San Antonio,USA,,29.4169,-98.4787,650,America/Chicago,
+465,arena_cdmx,Mexico City Arena,Mexico City,Mexico,,19.4976,-99.1752,7350,America/Mexico_City,"Arena Ciudad de México, Azcapotzalco"
+1000081,accor_arena,Accor Arena,Paris,France,,48.8386,2.3785,115,Europe/Paris,"Accor Arena, Paris"
+1000153,uber_arena,Uber Arena,Berlin,Germany,,52.5079,13.4433,115,Europe/Berlin,"Uber Arena, Berlin"
+315,the_o2,The O2 Arena,London,UK,,51.5030,0.0032,15,Europe/London,"The O2 Arena, London"
