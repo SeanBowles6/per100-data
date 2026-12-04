@@ -228,3 +228,61 @@ def test_injury_teams_are_nba_teams(con):
     require(con, "injury_snapshots")
     n = rows(con, "SELECT count(DISTINCT team) FROM injury_snapshots WHERE player_name IS NOT NULL")[0][0]
     assert n == 30
+
+
+# ------------------------------------------------------- fatigue features ---
+
+
+def test_features_match_source_tables(con):
+    # Fails if features were not rebuilt after new games were ingested.
+    require(con, "team_game_features")
+    require(con, "player_game_features")
+    n = rows(con, """SELECT (SELECT count(*) FROM team_games), (SELECT count(*) FROM team_game_features),
+                            (SELECT count(*) FROM player_games), (SELECT count(*) FROM player_game_features)""")[0]
+    assert n[0] == n[1] and n[2] == n[3], n
+    assert rows(con, "SELECT game_id, team_id FROM team_game_features GROUP BY 1, 2 HAVING count(*) > 1") == []
+
+
+def test_one_season_opener_per_team(con):
+    require(con, "team_game_features")
+    bad = rows(con, """SELECT season, team, count_if(days_rest IS NULL) n FROM team_game_features
+                       GROUP BY 1, 2 HAVING n <> 1""")
+    assert bad == []
+
+
+@pytest.mark.parametrize("season", COMPLETED)
+def test_back_to_backs_and_travel_plausible(con, season):
+    # Published figures: ~12-18 back-to-backs and ~35-55k travel miles per team-season.
+    require(con, "team_game_features")
+    bad = rows(
+        con,
+        f"""SELECT team, count_if(b2b) b2b, round(sum(travel_miles)) miles
+            FROM team_game_features WHERE season = '{season}' AND season_type = 'regular'
+            GROUP BY 1 HAVING b2b NOT BETWEEN 8 AND 22 OR miles NOT BETWEEN 30000 AND 60000""",
+    )
+    assert bad == []
+
+
+def test_feature_ranges(con):
+    require(con, "team_game_features")
+    bad = rows(
+        con,
+        """SELECT game_id, team FROM team_game_features
+           WHERE travel_miles NOT BETWEEN 0 AND 6000 OR abs(tz_change_h) > 9
+              OR days_rest < 0 OR road_streak < 0 OR games_in_4 > 4 OR games_in_6 > 6
+              OR (b2b AND days_rest <> 0)""",
+    )
+    assert bad == []
+    share = rows(con, "SELECT avg(at_home::INT) FROM team_game_features")[0][0]
+    assert 0.48 <= share <= 0.51
+
+
+def test_player_load_ranges(con):
+    require(con, "player_game_features")
+    bad = rows(
+        con,
+        """SELECT game_id, player_id FROM player_game_features
+           WHERE min_last_7d NOT BETWEEN 0 AND 260 OR games_last_7d NOT BETWEEN 0 AND 5
+              OR consecutive_games < 0 OR (played AND consecutive_games = 0)""",
+    )
+    assert bad == []

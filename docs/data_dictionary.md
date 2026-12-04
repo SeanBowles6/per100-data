@@ -84,3 +84,30 @@ Source: `ingest/static/venues.csv` (hand-entered, verified in `docs/venue_verifi
 | lat, lon | decimal degrees |
 | elevation_ft | ground elevation |
 | timezone | IANA name; checked against the box score's `arenaTimezone` |
+
+## team_game_features — one row per team per game (Phase 2)
+Built by `python -m transform.features` from `games`, `team_games` and `venues`. Every
+value describes the team's situation **entering** the game, using only earlier games.
+Rest and streak values reset each season. All game types count (play-in, playoffs, Cup final).
+
+| column | meaning |
+|---|---|
+| days_rest | full days off since the previous game (0 = back-to-back); null for the season opener |
+| b2b, road_b2b | second game of a back-to-back; and on the road |
+| b2b_type | `home-home`, `home-road`, `road-home`, `road-road` |
+| games_in_4, games_in_6 | games in the 4 / 6 calendar days ending today (including today) |
+| three_in_four, four_in_six | games_in_4 ≥ 3, games_in_6 ≥ 4 |
+| is_home | the NBA's home/away label |
+| at_home | NBA home team **and** arena within 100 miles of the team's usual arena. Las Vegas Cup and international games are road games for both teams; Spurs games in Austin stay home games |
+| road_streak | consecutive road games including this one (0 at home) |
+| site_id | building, from `venues` |
+| travel_miles | great-circle miles from the previous game's arena (assumes direct travel) |
+| tz_change_h, tz_direction | clock difference, previous → current arena, at this tip-off (positive = east) |
+| elevation_ft, altitude_change_ft | arena elevation; change from the previous game |
+
+## player_game_features — one row per player listed in a box score (Phase 2)
+
+| column | meaning |
+|---|---|
+| min_last_7d, games_last_7d | minutes and games played in the 7 calendar days **before** this game |
+| consecutive_games | consecutive games played including this one; 0 if the player did not play; resets each season |

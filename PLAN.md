@@ -52,12 +52,14 @@ name within a season).
 
 ## Phase 2 — Fatigue features (per team game)
 
-- [ ] Days of rest, back-to-back, road back-to-back, 3-in-4, 4-in-6
-- [ ] Travel miles since last game (haversine between arenas)
-- [ ] Time zones crossed and direction (east/west)
-- [ ] Altitude change; consecutive road games
-- [ ] Per player: minutes in last 7 days, consecutive games played
-- [ ] Unit tests for every feature (hand-built schedules with known answers)
+- [x] Days of rest, back-to-back (with b2b type), road back-to-back, 3-in-4, 4-in-6
+- [x] Travel miles since last game (haversine between arenas; assumes direct travel)
+- [x] Time zones crossed and direction (east/west), measured at tip-off so DST switches are not counted as travel
+- [x] Altitude change; consecutive road games (home = NBA home team AND within 100 mi of usual arena)
+- [x] Per player: minutes and games in the last 7 days, consecutive games played
+- [x] Unit tests for every feature (hand-built schedules with known answers; 9 tests)
+- [x] Data-quality checks on features (row counts, ranges, plausible b2b counts and travel per team-season)
+- [x] `transform/features.py` → `data/team_game_features.parquet`, `data/player_game_features.parquet`; added to backfill workflow
 
 ## Phase 3 — Analysis (scripts/notebooks with charts)
 
@@ -109,6 +111,7 @@ Decisions (approved 2026-12-04):
 
 _Newest first. One or two lines per finished step._
 
+- 2026-12-04 — Phase 2 done (awaiting approval). 13,854 team-game and 236,535 player-game feature rows; ~14.5 back-to-backs and ~43k miles per team-season, matching published figures. 64/64 tests pass.
 - 2026-12-04 — Phase 1 approved. Phase 3 injury definitions decided (see Phase 3). Starting Phase 2.
 - 2026-12-04 — Phase 1 done (awaiting approval). Backfill run from the cloud session (same CDN access as Actions). Found and fixed: 1 stale box score (rebuilt from PBP), 2 wrong player-minute values, nbainjuries layout switch on 2023-05-02, Akamai 403s on nbainjuries' Chrome UA, Mexico City arena coordinates. 46/46 tests pass.
 - 2026-12-04 — Phase 0 approved with all four recommendations (venue table, all games count for fatigue, one injury snapshot per game day for history, PR to main). Starting Phase 1.
