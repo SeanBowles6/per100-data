@@ -55,7 +55,7 @@ from the second Sunday in March to the first Sunday in November (EDT).
    - an upcoming game is at an arena we have never seen.
 6. **Site JSON** (`publish/outputs.py`). See [json_format.md](json_format.md).
 
-The workflow then runs the **full pytest suite**: 126 unit tests plus data-quality
+The workflow then runs the **full pytest suite**: unit tests plus data-quality
 checks on the data and on the JSON. It commits `data/` and `outputs/` **only if
 everything passed**.
 

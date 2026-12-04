@@ -111,9 +111,9 @@ show player workload as plain minutes vs the usual week, with no injury-risk lab
 
 ## Phase 7 — Portfolio packaging
 
-- [ ] README: question, architecture diagram, key findings, how to run, data sources & attribution
-- [ ] 2–3 resume bullets with real numbers
-- [ ] Note on how future modules (e.g. NFL short weeks via nflverse) copy the pattern: ingest → transform → analyze → JSON outputs → site page
+- [x] README: question, architecture diagram, key findings, how to run, data sources & attribution
+- [x] 2–3 resume bullets with real numbers
+- [x] Note on how future modules (e.g. NFL short weeks via nflverse) copy the pattern: ingest → transform → analyze → JSON outputs → site page
 
 ---
 
@@ -121,6 +121,8 @@ show player workload as plain minutes vs the usual week, with no injury-risk lab
 
 _Newest first. One or two lines per finished step._
 
+- 2026-12-04 — Phase 7 done (awaiting approval). README with architecture diagram, findings, run guide and attribution; docs/adding_a_module.md (NFL short weeks via nflverse); resume bullets given in chat. findings.md now states that the minutes→injury signal failed out of sample.
+- 2026-12-04 — Phase 6 approved, PR #4 merged, Pages deployed. Starting Phase 7.
 - 2026-12-04 — Phase 6 done (awaiting approval). Static Pages site (board, team pages with fatigue strip and Leaflet travel map, findings and methodology rendered from docs/), Pages workflow chained to the daily run. Artifacts can't fetch the JSON (sandbox blocks other hosts); Vercel can (raw.githubusercontent sends CORS *). Documented in docs/json_format.md.
 - 2026-12-04 — Phase 5 approved, PR #3 merged. Starting Phase 6.
 - 2026-12-04 — Phase 5 done (awaiting approval). Daily morning/afternoon workflow, tested on GitHub Actions (32 s run; past-season files byte-identical on the runner). Site JSON in outputs/. Found and fixed a bogus player id in a 2025-26 box score (corrections.csv) and two sources of non-deterministic output. 126 tests pass.

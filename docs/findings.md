@@ -12,8 +12,10 @@ In rest-mismatch games the rested team wins **7 percentage points more often** t
 quality and venue predict. Fatigue does **not** show up clearly in **new injuries**.
 Once the timing of the next injury report and player role are accounted for,
 back-to-backs, road back-to-backs and 3-in-4s are not linked to more new injuries.
-The one workload signal is a player's own recent minutes: each extra 10 minutes in the
-past week raises the odds of a new injury by about 5%.
+The one workload signal in these seasons was a player's own recent minutes: each extra
+10 minutes in the past week went with about 5% higher odds of a new injury. **That signal
+did not hold up** when tested on 2025-26, a season the model never saw (see the update
+below).
 
 ## Q1 — Are new injuries more common after high-fatigue games?
 
@@ -138,3 +140,16 @@ Both sources were checked on 2026-12-04. The Teramoto check covers the abstract 
 - **For injury risk,** the player's own minutes over the last 7 days, relative to their
   role, is the only supported input. Schedule flags should not be sold as injury
   predictors.
+
+## Update after Phase 4: the minutes signal did not hold out of sample
+
+Phase 4 fit the minutes effect on 2021-22 to 2024-25 and tested it on 2025-26. In the
+test season the odds ratio per extra 10 minutes was **1.002 (0.972–1.032)**, and the
+workload measure ranked player-games no better than chance (AUC 0.50). Holding out each
+season in turn, the effect appears in three seasons, is borderline in one and is absent
+in the latest. The site therefore shows recent minutes as plain context, with no
+injury-risk label. Details: [fatigue_index.md](fatigue_index.md).
+
+The team-level results (Q2, Q3) did hold: the fatigue index built from them was the right
+sign in the held-out season, and its size was right in four of five leave-one-season-out
+checks.
